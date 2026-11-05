@@ -74,6 +74,48 @@ export function format12HourTime(timeString) {
 }
 
 /**
+ * تاریخِ پیدائش سے مکمل دن، ماہ اور سال کا حساب (ریکارڈ کے لیے)
+ */
+export function calculateDetailedAge(dobString, referenceDateStr = null) {
+  if (!dobString) return { years: '', months: '', days: '', text: '' };
+  const birth = new Date(dobString);
+  if (isNaN(birth.getTime())) return { years: '', months: '', days: '', text: '' };
+
+  const refDate = referenceDateStr ? new Date(referenceDateStr) : new Date();
+  if (isNaN(refDate.getTime())) return { years: '', months: '', days: '', text: '' };
+
+  let years = refDate.getFullYear() - birth.getFullYear();
+  let months = refDate.getMonth() - birth.getMonth();
+  let days = refDate.getDate() - birth.getDate();
+
+  if (days < 0) {
+    months--;
+    const prevMonth = new Date(refDate.getFullYear(), refDate.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  if (years < 0) return { years: '0', months: '0', days: '0', text: '' };
+
+  const parts = [];
+  if (years > 0) parts.push(`${years} سال`);
+  if (months > 0) parts.push(`${months} ماہ`);
+  if (days > 0) parts.push(`${days} دن`);
+  const text = parts.join('، ') || `${years} سال`;
+
+  return {
+    years: String(years),
+    months: String(months),
+    days: String(days),
+    text
+  };
+}
+
+/**
  * شناختی کارڈ نمبر کی خودکار فارمیٹنگ (35202-1234567-1)
  */
 export function formatCNIC(val) {

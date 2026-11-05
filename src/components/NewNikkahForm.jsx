@@ -27,18 +27,20 @@ import {
   Building, 
   UserCheck,
   ShieldCheck,
-  FolderArchive
+  FolderArchive,
+  HeartHandshake,
+  Check
 } from 'lucide-react';
 import { compressAndMakeTransparent, compressImage } from '../utils/imageCompressor';
-import { formatCNIC, formatPhone, getHijriDate } from '../utils/dateUtils';
+import { formatCNIC, formatPhone, getHijriDate, calculateDetailedAge, formatPKDate } from '../utils/dateUtils';
 
-// پانچ منطقی، یکساں اور جامع مراحل (Uniform 5-Step Process)
+// پانچ منطقی، یکساں اور باضابطہ مراحل
 const FORM_STEPS = [
-  { id: 1, title: 'مقام و رجسٹریشن', sub: 'کوائفِ اندراج و نکاح خواں' },
-  { id: 2, title: 'دولہا کے کوائف', sub: 'نام، ولدیت، عمر و وکیل' },
-  { id: 3, title: 'دلہن کے کوائف', sub: 'نام، ولدیت، عمر و وکیل' },
-  { id: 4, title: 'نکاح، گواہان و حق مہر', sub: 'شرعی گواہان، مہر و شرائط' },
-  { id: 5, title: 'سکیننگ، دستخط و مہر جات', sub: 'CNIC کارڈز و دستخط' }
+  { id: 1, title: 'مقام و رجسٹریشن', sub: 'کوائفِ اندراج، نکاح خواں و فیس' },
+  { id: 2, title: 'دولہا کے کوائف', sub: 'نام، والد، عمر، ازدواجی حیثیت و وکیل' },
+  { id: 3, title: 'دلہن کے کوائف', sub: 'نام، والد، عمر، وکیلِ دلہن و گواہان تقرر' },
+  { id: 4, title: 'شادی کے گواہان و مہر', sub: 'شرعی گواہان، حق مہر و شرائط' },
+  { id: 5, title: 'دستخط، مہر و حلف نامہ', sub: 'دستخط، شناختی کارڈز و حلف نامہ' }
 ];
 
 export default function NewNikkahForm({ 
@@ -53,21 +55,65 @@ export default function NewNikkahForm({
       return {
         ...initialData,
         hijriDate: initialData.hijriDate || getHijriDate(initialData.nikkahDate),
+        registrationDate: initialData.registrationDate || initialData.nikkahDate || new Date().toISOString().slice(0, 10),
         groom: {
-          hasVakil: initialData.groom?.hasVakil ?? Boolean(initialData.groom?.vakilName),
-          hasVakilWitnesses: initialData.groom?.hasVakilWitnesses ?? Boolean(initialData.groom?.vakilWitness1?.name || initialData.groom?.vakilWitnesses),
-          vakilWitness1: initialData.groom?.vakilWitness1 || { name: '', fatherName: '', cnic: '', address: '' },
-          vakilWitness2: initialData.groom?.vakilWitness2 || { name: '', fatherName: '', cnic: '', address: '' },
-          dob: initialData.groom?.dob || '',
+          name: '',
+          fatherName: '',
+          fatherCnic: '',
+          cnic: '',
+          dob: '',
+          age: '',
+          ageFull: '',
+          maritalStatus: 'کنوارا',
+          phone: '',
+          address: '',
+          childrenCount: '',
+          childrenNames: '',
+          existingWives: 'نہیں',
+          secondMarriagePermission: 'نہیں',
+          permissionLetterNoAndDate: '',
+          hasVakil: false,
+          vakilName: '',
+          vakilFatherName: '',
+          vakilCnic: '',
+          vakilPhone: '',
+          vakilAddress: '',
+          hasVakilWitnesses: false,
+          vakilWitness1: { name: '', fatherName: '', cnic: '', address: '' },
+          vakilWitness2: { name: '', fatherName: '', cnic: '', address: '' },
           ...initialData.groom
         },
         bride: {
-          hasVakil: initialData.bride?.hasVakil ?? Boolean(initialData.bride?.vakilName),
-          hasVakilWitnesses: initialData.bride?.hasVakilWitnesses ?? Boolean(initialData.bride?.vakilWitness1?.name || initialData.bride?.vakilWitnesses),
-          vakilWitness1: initialData.bride?.vakilWitness1 || { name: '', fatherName: '', cnic: '', address: '' },
-          vakilWitness2: initialData.bride?.vakilWitness2 || { name: '', fatherName: '', cnic: '', address: '' },
-          dob: initialData.bride?.dob || '',
+          name: '',
+          fatherName: '',
+          fatherCnic: '',
+          cnic: '',
+          dob: '',
+          age: '',
+          ageFull: '',
+          maritalStatus: 'کنواری',
+          phone: '',
+          address: '',
+          hasChildren: false,
+          childrenCount: '',
+          childrenNames: '',
+          // دلہن کے وکیل کا ہونا اور وکیل کے گواہوں کا ہونا لازمی ہے
+          hasVakil: true,
+          vakilName: '',
+          vakilFatherName: '',
+          vakilCnic: '',
+          vakilPhone: '',
+          vakilAddress: '',
+          hasVakilWitnesses: true,
+          vakilWitness1: { name: '', fatherName: '', cnic: '', address: '', relation: '' },
+          vakilWitness2: { name: '', fatherName: '', cnic: '', address: '', relation: '' },
           ...initialData.bride
+        },
+        nikkahKhawan: {
+          name: initialData.nikkahKhawan?.name || (initialData.officiantType === 'guest' ? initialData.guestOfficiant?.name : (profile?.name || 'مولانا قاری محمد اسماعیل صدیقی')),
+          fatherName: initialData.nikkahKhawan?.fatherName || (initialData.officiantType === 'guest' ? initialData.guestOfficiant?.fatherName : (profile?.fatherName || 'مولانا محمد صدیق')),
+          address: initialData.nikkahKhawan?.address || (initialData.officiantType === 'guest' ? initialData.guestOfficiant?.masjidOrArea : (profile?.officeAddress || 'جامع مسجد، سبزہ زار، لاہور')),
+          phone: initialData.nikkahKhawan?.phone || (initialData.officiantType === 'guest' ? initialData.guestOfficiant?.phone : (profile?.phone || ''))
         },
         registrar: {
           name: profile?.name || 'مولانا قاری محمد اسماعیل صدیقی',
@@ -80,6 +126,7 @@ export default function NewNikkahForm({
           ...(initialData.registrar || {})
         },
         columnSignatures: initialData.columnSignatures || {},
+        halafnamaAccepted: initialData.halafnamaAccepted ?? true,
         vaultDocuments: {
           groomCnicFront: initialData.vaultDocuments?.groomCnicFront || initialData.groom?.cnicImageFront || null,
           groomCnicBack: initialData.vaultDocuments?.groomCnicBack || initialData.groom?.cnicImageBack || null,
@@ -91,27 +138,29 @@ export default function NewNikkahForm({
         }
       };
     }
+
     return {
       serialNo: '',
       folderTitle: '',
       nikkahDate: new Date().toISOString().slice(0, 10),
       hijriDate: getHijriDate(new Date().toISOString().slice(0, 10)),
+      registrationDate: new Date().toISOString().slice(0, 10),
       nikkahTime: '20:30',
       location: '',
       wardVillage: '',
       unionCouncil: profile?.unionCouncil || '',
       district: profile?.district || 'لاہور',
 
-      // نکاح خواں
+      // کالم نمبر ۲۳: نکاح خواں کا نام اور ولدیت معہ پتہ
       officiantType: 'self',
-      guestOfficiant: {
-        name: '',
-        fatherName: '',
-        masjidOrArea: '',
-        phone: ''
+      nikkahKhawan: {
+        name: profile?.name || 'مولانا قاری محمد اسماعیل صدیقی',
+        fatherName: profile?.fatherName || 'مولانا محمد صدیق',
+        address: profile?.officeAddress || 'جامع مسجد، سبزہ زار، لاہور',
+        phone: profile?.phone || ''
       },
 
-      // نکاح رجسٹرار
+      // نکاح رجسٹرار (دفتری ریکارڈ)
       registrar: {
         name: profile?.name || 'مولانا قاری محمد اسماعیل صدیقی',
         fatherName: profile?.fatherName || '',
@@ -125,16 +174,23 @@ export default function NewNikkahForm({
       // قسم نکاح نامہ
       registrationType: 'computerized',
 
-      // دولہا کے کوائف
+      // دولہا کے کوائف (کالم ۲، ۳، ۹، ۱۰، ۲۱، ۲۲)
       groom: {
         name: '',
         fatherName: '',
+        fatherCnic: '',
         cnic: '',
         age: '',
         dob: '',
+        ageFull: '',
         maritalStatus: 'کنوارا',
         phone: '',
         address: '',
+        childrenCount: '',
+        childrenNames: '',
+        existingWives: 'نہیں',
+        secondMarriagePermission: 'نہیں',
+        permissionLetterNoAndDate: '',
         hasVakil: false,
         vakilName: '',
         vakilFatherName: '',
@@ -143,41 +199,38 @@ export default function NewNikkahForm({
         vakilAddress: '',
         hasVakilWitnesses: false,
         vakilWitness1: { name: '', fatherName: '', cnic: '', address: '' },
-        vakilWitness2: { name: '', fatherName: '', cnic: '', address: '' },
-        vakilWitnesses: ''
+        vakilWitness2: { name: '', fatherName: '', cnic: '', address: '' }
       },
 
-      // دلہن کے کوائف
+      // دلہن کے کوائف (کالم ۴، ۵، ۵ الف، ۶، ۷، ۸)
       bride: {
         name: '',
         fatherName: '',
+        fatherCnic: '',
         cnic: '',
         age: '',
         dob: '',
+        ageFull: '',
         maritalStatus: 'کنواری',
         phone: '',
         address: '',
-        hasVakil: false,
+        hasChildren: false,
+        childrenCount: '',
+        childrenNames: '',
+        // دلہن کے وکیل کا ہونا اور وکیل کے گواہوں کا ہونا لازمی ہے
+        hasVakil: true,
         vakilName: '',
         vakilFatherName: '',
         vakilCnic: '',
         vakilPhone: '',
         vakilAddress: '',
-        hasVakilWitnesses: false,
-        vakilWitness1: { name: '', fatherName: '', cnic: '', address: '' },
-        vakilWitness2: { name: '', fatherName: '', cnic: '', address: '' },
-        vakilWitnesses: ''
+        hasVakilWitnesses: true,
+        vakilWitness1: { name: '', fatherName: '', cnic: '', address: '', relation: '' },
+        vakilWitness2: { name: '', fatherName: '', cnic: '', address: '', relation: '' }
       },
 
-      // شرعی گواہان
+      // کالم نمبر ۱۱: شادی کے گواہوں کے نام معہ ولدیت و سکونت (شرعی گواہان)
       witnessGroom1: {
-        name: '',
-        fatherName: '',
-        cnic: '',
-        phone: '',
-        address: ''
-      },
-      witnessGroom2: {
         name: '',
         fatherName: '',
         cnic: '',
@@ -191,15 +244,8 @@ export default function NewNikkahForm({
         phone: '',
         address: ''
       },
-      witnessBride2: {
-        name: '',
-        fatherName: '',
-        cnic: '',
-        phone: '',
-        address: ''
-      },
 
-      // مہر اور شرائط
+      // کالم ۱۳ تا ۲۰: حق مہر اور شرائط
       mehr: {
         totalAmount: '',
         totalAmountWords: '',
@@ -215,7 +261,7 @@ export default function NewNikkahForm({
         permissionLetter: ''
       },
 
-      // فیس
+      // کالم ۲۵: فیس رجسٹریشن جو ادا کی گئی
       fee: {
         agreedAmount: 'حسب معمول',
         receivedAmount: ''
@@ -238,6 +284,9 @@ export default function NewNikkahForm({
 
       // کالمز کی تصاویر اور دستخط
       columnSignatures: {},
+
+      // حلف نامہ ختم نبوت ﷺ
+      halafnamaAccepted: true,
 
       // والٹ دستاویزات
       vaultDocuments: {
@@ -278,18 +327,20 @@ export default function NewNikkahForm({
     }));
   };
 
-  // تاریخ پیدائش سے عمر سالوں میں حساب کرنے کا فنکشن
-  const calculateAgeFromDob = (dobString) => {
-    if (!dobString) return '';
-    const birth = new Date(dobString);
-    if (isNaN(birth.getTime())) return '';
-    const today = new Date();
-    let years = today.getFullYear() - birth.getFullYear();
-    const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-      years--;
-    }
-    return years >= 0 ? years.toString() : '';
+  // دولہا کی تاریخ پیدائش سے عمر کا حساب
+  const handleGroomDobChange = (dob) => {
+    updateNested('groom', 'dob', dob);
+    const detailed = calculateDetailedAge(dob, formData.nikkahDate);
+    updateNested('groom', 'age', detailed.years);
+    updateNested('groom', 'ageFull', detailed.text);
+  };
+
+  // دلہن کی تاریخ پیدائش سے عمر کا حساب
+  const handleBrideDobChange = (dob) => {
+    updateNested('bride', 'dob', dob);
+    const detailed = calculateDetailedAge(dob, formData.nikkahDate);
+    updateNested('bride', 'age', detailed.years);
+    updateNested('bride', 'ageFull', detailed.text);
   };
 
   // دستخط اور مہر اپلوڈ (وائٹ بیک گراؤنڈ ہٹا کر شفاف PNG بنانا)
@@ -298,7 +349,6 @@ export default function NewNikkahForm({
     try {
       setCompressing(true);
       setCompressionInfo('دستخط شفاف (Transparent) ہو رہے ہیں...');
-      // makeTransparent = true تاکہ الفاظ کے اوپر بھی صاف نظر آئے
       const transparentDataUrl = await compressAndMakeTransparent(file, true, 900);
 
       setFormData((prev) => ({
@@ -389,37 +439,37 @@ export default function NewNikkahForm({
     {
       key: 'brideVakilSignatureImg',
       title: '۴۔ دستخط وکیلِ دلہن',
-      subtitle: formData.bride?.hasVakil && formData.bride?.vakilName ? `(${formData.bride.vakilName})` : '(اگر مقرر ہو)',
+      subtitle: formData.bride?.vakilName ? `(${formData.bride.vakilName})` : '(وکیل دلہن)',
       badge: 'وکیل دلہن'
     },
     {
       key: 'shariWitness1SignatureImg',
-      title: '۵۔ دستخط شرعی گواہ اول',
-      subtitle: formData.witnessGroom1?.name ? `(${formData.witnessGroom1.name})` : '(شرعی گواہ اول)',
-      badge: 'گواہ ۱'
-    },
-    {
-      key: 'shariWitness2SignatureImg',
-      title: '۶۔ دستخط شرعی گواہ دوم',
-      subtitle: formData.witnessBride1?.name || formData.witnessGroom2?.name ? `(${formData.witnessBride1?.name || formData.witnessGroom2?.name})` : '(شرعی گواہ دوم)',
-      badge: 'گواہ ۲'
-    },
-    {
-      key: 'marriageWitness1SignatureImg',
-      title: '۷۔ دستخط گواہِ شادی اول',
-      subtitle: '(شادی / مجلس عقد گواہ ۱)',
+      title: '۵۔ دستخط شادی گواہ ۱',
+      subtitle: formData.witnessGroom1?.name ? `(${formData.witnessGroom1.name})` : '(شادی گواہ ۱)',
       badge: 'شادی گواہ ۱'
     },
     {
-      key: 'marriageWitness2SignatureImg',
-      title: '۸۔ دستخط گواہِ شادی دوم',
-      subtitle: '(شادی / مجلس عقد گواہ ۲)',
+      key: 'shariWitness2SignatureImg',
+      title: '۶۔ دستخط شادی گواہ ۲',
+      subtitle: formData.witnessBride1?.name ? `(${formData.witnessBride1.name})` : '(شادی گواہ ۲)',
       badge: 'شادی گواہ ۲'
+    },
+    {
+      key: 'marriageWitness1SignatureImg',
+      title: '۷۔ دستخط گواہ تقررِ وکیل ۱',
+      subtitle: formData.bride?.vakilWitness1?.name ? `(${formData.bride.vakilWitness1.name})` : '(گواہ تقررِ وکیل ۱)',
+      badge: 'وکیل گواہ ۱'
+    },
+    {
+      key: 'marriageWitness2SignatureImg',
+      title: '۸۔ دستخط گواہ تقررِ وکیل ۲',
+      subtitle: formData.bride?.vakilWitness2?.name ? `(${formData.bride.vakilWitness2.name})` : '(گواہ تقررِ وکیل ۲)',
+      badge: 'وکیل گواہ ۲'
     },
     {
       key: 'nikkahKhawanSignatureImg',
       title: '۹۔ دستخط نکاح خواں',
-      subtitle: formData.officiantType === 'guest' && formData.guestOfficiant?.name ? `(${formData.guestOfficiant.name})` : `(${profile?.name || 'نکاح خواں'})`,
+      subtitle: formData.nikkahKhawan?.name ? `(${formData.nikkahKhawan.name})` : '(نکاح خواں)',
       badge: 'نکاح خواں'
     },
     {
@@ -447,7 +497,7 @@ export default function NewNikkahForm({
     }
 
     // فولڈر ٹائٹل خودکار سنواریں
-    const folderTitle = `${formData.serialNo} - ${formData.groom.name} و ${formData.bride.name}${formData.officiantType === 'guest' ? ' (مہمان نکاح خواں)' : ''}`;
+    const folderTitle = `${formData.serialNo} - ${formData.groom.name} و ${formData.bride.name}`;
 
     const groomData = {
       ...formData.groom,
@@ -482,13 +532,12 @@ export default function NewNikkahForm({
               {initialData ? `ترمیم نکاح نامہ: ${formData.serialNo}` : 'نیا نکاح نامہ اندراج (سرکاری ۲۵ خانے)'}
             </span>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              منظم، یکساں اور فیلڈز کو قطاروں میں سمیٹ کر بنایا گیا جدید انٹرفیس
+              مسلم فیملی لاز مجریہ ۱۹۶۱ء فارم دوم کے مطابق منظم و مستند ڈیجیٹل اندراج
             </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          {/* موڈ ٹوگل بٹن */}
           <button
             type="button"
             className="btn btn-secondary"
@@ -518,9 +567,7 @@ export default function NewNikkahForm({
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* پانچ مرحلہ وار اسٹیپ بار (یکساں نیویگیشن)                        */}
-      {/* ============================================================ */}
+      {/* پانچ مرحلہ وار اسٹیپ بار */}
       {viewMode === 'wizard' && (
         <div className="wizard-stepper" style={{ marginBottom: '20px' }}>
           {FORM_STEPS.map((step) => {
@@ -554,7 +601,7 @@ export default function NewNikkahForm({
         </div>
       )}
 
-      {/* فارم کنٹینر: اینٹر دبانے پر فارم سبمٹ نہ ہو */}
+      {/* فارم کنٹینر */}
       <form 
         onSubmit={handleSubmit}
         onKeyDown={(e) => {
@@ -564,7 +611,7 @@ export default function NewNikkahForm({
         }}
       >
         {/* ============================================================ */}
-        {/* مرحلہ ۱: مقام، تاریخ و رجسٹریشن                              */}
+        {/* مرحلہ ۱: مقام، تاریخ، فیس و نکاح خواں (کالم ۱، ۲۳، ۲۴، ۲۵)   */}
         {/* ============================================================ */}
         {(viewMode === 'full_review' || activeStep === 1) && (
           <div style={{ marginBottom: '24px', background: 'var(--bg-card)', border: '1.5px solid var(--border-color)', borderRadius: '12px', padding: '18px' }}>
@@ -575,7 +622,7 @@ export default function NewNikkahForm({
               <span className="badge badge-green">مرحلہ ۱ / ۵</span>
             </div>
 
-            {/* سطر ۱: رجسٹریشن نمبر، یونین کونسل، وارڈ، ضلع و تحصیل (4 کالمز) */}
+            {/* سطر ۱: رجسٹریشن نمبر، یونین کونسل، وارڈ، ضلع و تحصیل (کالم ۱) */}
             <div className="form-row-4">
               <div className="form-group">
                 <label className="form-label required">رجسٹریشن / فارم نمبر</label>
@@ -601,7 +648,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">وارڈ / دیہہ / قصبہ</label>
+                <label className="form-label">وارڈ / دیہہ / قصبہ (کالم ۱)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -612,7 +659,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">تحصیل و ضلع</label>
+                <label className="form-label">تحصیل و ضلع (کالم ۱)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -623,7 +670,7 @@ export default function NewNikkahForm({
               </div>
             </div>
 
-            {/* سطر ۲: مقام انعقاد، تاریخ شمسی، تاریخ قمری، وقت (4 کالمز) */}
+            {/* سطر ۲: مقام انعقاد، تاریخ شمسی (کالم ۱۲)، تاریخ قمری، وقت */}
             <div className="form-row-4">
               <div className="form-group">
                 <label className="form-label">مقامِ انعقادِ نکاح</label>
@@ -637,7 +684,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label required">تاریخِ نکاح (شمسی)</label>
+                <label className="form-label required">کالم ۱۲: تاریخِ نکاح (شمسی)</label>
                 <input 
                   type="date" 
                   className="form-input font-num" 
@@ -674,10 +721,10 @@ export default function NewNikkahForm({
               </div>
             </div>
 
-            {/* سطر ۳: فیس رجسٹریشن (طے شدہ و موقع پر وصول شدہ) */}
-            <div className="form-row-3" style={{ background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+            {/* سطر ۳: فیس رجسٹریشن (کالم ۲۵) اور تاریخ اندراج (کالم ۲۴) */}
+            <div className="form-row-3" style={{ background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)', marginTop: '8px' }}>
               <div className="form-group">
-                <label className="form-label">طے شدہ رجسٹریشن فیس</label>
+                <label className="form-label">کالم ۲۵: فیس رجسٹریشن جو ادا کی گئی</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -685,6 +732,19 @@ export default function NewNikkahForm({
                   value={formData.fee?.agreedAmount || ''}
                   onChange={(e) => updateNested('fee', 'agreedAmount', e.target.value)}
                 />
+                <div style={{ display: 'flex', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
+                  {['حسب معمول', 'حسب ضابطہ', '5,000/-', '10,000/-'].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ fontSize: '0.72rem', padding: '2px 6px' }}
+                      onClick={() => updateNested('fee', 'agreedAmount', tag)}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="form-group">
@@ -699,99 +759,118 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">فوری فیس شارٹ کٹس</label>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {['حسب معمول', 'حسب ضابطہ', '5,000/-', '10,000/-'].map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      className="btn btn-secondary"
-                      style={{ fontSize: '0.74rem', padding: '3px 8px' }}
-                      onClick={() => updateNested('fee', 'agreedAmount', tag)}
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                </div>
+                <label className="form-label">کالم ۲۴: شادی کو درج رجسٹر کرانے کی تاریخ</label>
+                <input 
+                  type="date" 
+                  className="form-input font-num" 
+                  value={formData.registrationDate || formData.nikkahDate}
+                  onChange={(e) => updateField('registrationDate', e.target.value)}
+                />
               </div>
             </div>
 
-            {/* سطر ۴: نکاح خواں اور رجسٹرار کوائف */}
-            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)' }}>
-              <div className="form-row-2">
-                <div className="form-group">
-                  <label className="form-label">نکاح کس نے پڑھایا؟</label>
-                  <select 
-                    className="form-select"
-                    value={formData.officiantType}
-                    onChange={(e) => updateField('officiantType', e.target.value)}
+            {/* سطر ۴: کالم نمبر ۲۳: نکاح خواں کا نام اور ولدیت معہ پتہ */}
+            <div style={{ marginTop: '14px', background: 'var(--bg-card-subtle)', padding: '14px', borderRadius: '10px', border: '1.5px solid var(--primary-400)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                <strong style={{ fontSize: '0.96rem', color: 'var(--primary-900)' }}>
+                  کالم نمبر ۲۳: نکاح خواں کا نام اور ولدیت معہ پتہ
+                </strong>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ fontSize: '0.74rem', padding: '3px 8px' }}
+                    onClick={() => {
+                      setFormData(prev => ({
+                        ...prev,
+                        officiantType: 'self',
+                        nikkahKhawan: {
+                          name: profile?.name || 'مولانا قاری محمد اسماعیل صدیقی',
+                          fatherName: profile?.fatherName || 'مولانا محمد صدیق',
+                          address: profile?.officeAddress || 'جامع مسجد، سبزہ زار، لاہور',
+                          phone: profile?.phone || ''
+                        }
+                      }));
+                    }}
                   >
-                    <option value="self">ذاتی (رجسٹرار نے خود پڑھایا)</option>
-                    <option value="guest">مہمان / دیگر نکاح خواں نے پڑھایا</option>
-                  </select>
+                    خود رجسٹرار (ذاتی)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ fontSize: '0.74rem', padding: '3px 8px' }}
+                    onClick={() => {
+                      setFormData(prev => ({
+                        ...prev,
+                        officiantType: 'guest',
+                        nikkahKhawan: {
+                          name: '',
+                          fatherName: '',
+                          address: '',
+                          phone: ''
+                        }
+                      }));
+                    }}
+                  >
+                    دیگر / مہمان نکاح خواں
+                  </button>
                 </div>
+              </div>
 
+              <div className="form-row-4">
                 <div className="form-group">
-                  <label className="form-label">نکاح رجسٹرار کا نام و لائسنس</label>
+                  <label className="form-label required">نام نکاح خواں</label>
                   <input 
                     type="text" 
                     className="form-input" 
-                    disabled 
-                    value={`${profile?.name || 'مولانا قاری محمد اسماعیل صدیقی'} (لائسنس: ${profile?.licenseNo || 'NK-LHR-2024/89'})`}
+                    placeholder="مولانا قاری محمد اسماعیل صدیقی" 
+                    value={formData.nikkahKhawan?.name || ''}
+                    onChange={(e) => updateNested('nikkahKhawan', 'name', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">ولدیت نکاح خواں</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="مولانا محمد صدیق" 
+                    value={formData.nikkahKhawan?.fatherName || ''}
+                    onChange={(e) => updateNested('nikkahKhawan', 'fatherName', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label required">سکونت معہ پتہ / جامع مسجد</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="جامع مسجد مدینہ، سبزہ زار، لاہور" 
+                    value={formData.nikkahKhawan?.address || ''}
+                    onChange={(e) => updateNested('nikkahKhawan', 'address', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">رابطہ فون (صرف دفتری ریکارڈ کے لیے)</label>
+                  <input 
+                    type="text" 
+                    className="form-input font-num" 
+                    placeholder="0300-xxxxxxx" 
+                    value={formData.nikkahKhawan?.phone || ''}
+                    onChange={(e) => updateNested('nikkahKhawan', 'phone', formatPhone(e.target.value))}
                   />
                 </div>
               </div>
 
-              {formData.officiantType === 'guest' && (
-                <div className="form-row-4" style={{ marginTop: '10px', background: '#fffbeb', padding: '10px', borderRadius: '6px', border: '1px solid #fde68a' }}>
-                  <div className="form-group">
-                    <label className="form-label required">نام مہمان نکاح خواں</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
-                      placeholder="مولانا مفتی محمد احمد" 
-                      value={formData.guestOfficiant?.name || ''}
-                      onChange={(e) => updateNested('guestOfficiant', 'name', e.target.value)}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">ولدیت نکاح خواں</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
-                      placeholder="حافظ بشیر احمد" 
-                      value={formData.guestOfficiant?.fatherName || ''}
-                      onChange={(e) => updateNested('guestOfficiant', 'fatherName', e.target.value)}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">جامع مسجد / علاقہ</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
-                      placeholder="جامع مسجد مدینہ، گلبرگ" 
-                      value={formData.guestOfficiant?.masjidOrArea || ''}
-                      onChange={(e) => updateNested('guestOfficiant', 'masjidOrArea', e.target.value)}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">رابطہ فون نمبر</label>
-                    <input 
-                      type="text" 
-                      className="form-input font-num" 
-                      placeholder="0300-xxxxxxx" 
-                      value={formData.guestOfficiant?.phone || ''}
-                      onChange={(e) => updateNested('guestOfficiant', 'phone', formatPhone(e.target.value))}
-                    />
-                  </div>
-                </div>
-              )}
+              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                نکاح رجسٹرار کا نام و لائسنس (دفتری ریکارڈ): <strong>{profile?.name || 'مولانا قاری محمد اسماعیل صدیقی'} (لائسنس: {profile?.licenseNo || 'NK-LHR-2024/89'})</strong>
+              </div>
             </div>
           </div>
         )}
 
         {/* ============================================================ */}
-        {/* مرحلہ ۲: دولہا کے کوائف (Groom Details)                      */}
+        {/* مرحلہ ۲: دولہا کے کوائف (کالم ۲، ۳، ۹، ۱۰، ۲۱، ۲۱ الف، ۲۱ ب، ۲۲) */}
         {/* ============================================================ */}
         {(viewMode === 'full_review' || activeStep === 2) && (
           <div style={{ marginBottom: '24px', background: 'var(--bg-card)', border: '1.5px solid var(--primary-400)', borderRadius: '12px', padding: '18px' }}>
@@ -802,10 +881,10 @@ export default function NewNikkahForm({
               <span className="badge badge-green">مرحلہ ۲ / ۵</span>
             </div>
 
-            {/* سطر ۱: دولہا بنیادی معلومات (4 کالمز میں سمٹی ہوئی) */}
+            {/* سطر ۱: کالم ۲: دولہا اور اس کے والد کا نام معہ ان کی سکونت بالترتیب و شناختی کارڈز */}
             <div className="form-row-4">
               <div className="form-group">
-                <label className="form-label required">نام دولہا</label>
+                <label className="form-label required">نام دولہا (کالم ۲)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -817,7 +896,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label required">ولدیت دولہا</label>
+                <label className="form-label required">ولدیت دولہا (کالم ۲)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -829,7 +908,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">شناختی کارڈ دولہا</label>
+                <label className="form-label">قومی شناختی کارڈ دولہا</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -840,18 +919,18 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">رابطہ فون نمبر دولہا</label>
+                <label className="form-label">قومی شناختی کارڈ والدِ دولہا</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
-                  placeholder="0300-xxxxxxx" 
-                  value={formData.groom.phone}
-                  onChange={(e) => updateNested('groom', 'phone', formatPhone(e.target.value))}
+                  placeholder="35202-xxxxxxx-x" 
+                  value={formData.groom.fatherCnic || ''}
+                  onChange={(e) => updateNested('groom', 'fatherCnic', formatCNIC(e.target.value))}
                 />
               </div>
             </div>
 
-            {/* سطر ۲: تاریخِ پیدائش، عمر سالوں میں، حیثیت، سکونت (4 کالمز) */}
+            {/* سطر ۲: کالم ۳: عمر / تاریخ پیدائش اور سکونت دولہا */}
             <div className="form-row-4">
               <div className="form-group">
                 <label className="form-label">
@@ -862,17 +941,12 @@ export default function NewNikkahForm({
                   type="date" 
                   className="form-input font-num" 
                   value={formData.groom.dob || ''}
-                  onChange={(e) => {
-                    const dob = e.target.value;
-                    updateNested('groom', 'dob', dob);
-                    const computed = calculateAgeFromDob(dob);
-                    if (computed) updateNested('groom', 'age', computed);
-                  }}
+                  onChange={(e) => handleGroomDobChange(e.target.value)}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label required">عمر سالوں میں</label>
+                <label className="form-label required">کالم ۳: دولہا کی عمر (سالوں میں)</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -880,24 +954,15 @@ export default function NewNikkahForm({
                   value={formData.groom.age}
                   onChange={(e) => updateNested('groom', 'age', e.target.value)}
                 />
+                {formData.groom.ageFull && (
+                  <div style={{ fontSize: '0.74rem', color: 'var(--primary-700)', marginTop: '3px', fontWeight: 600 }}>
+                    ⏱ تفصیلی عمر: {formData.groom.ageFull} (صرف دفتری ریکارڈ کے لیے محفوظ رہے گی)
+                  </div>
+                )}
               </div>
 
               <div className="form-group">
-                <label className="form-label">ازدواجی حیثیت</label>
-                <select 
-                  className="form-select"
-                  value={formData.groom.maritalStatus}
-                  onChange={(e) => updateNested('groom', 'maritalStatus', e.target.value)}
-                >
-                  <option value="کنوارا">کنوارا</option>
-                  <option value="رانڈ / بیوہ">رانڈ / بیوہ</option>
-                  <option value="طلاق یافتہ">طلاق یافتہ</option>
-                  <option value="شادی شدہ (دوسری شادی)">شادی شدہ (دوسری شادی)</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">رہائشی پتہ / سکونت</label>
+                <label className="form-label">سکونت / رہائشی پتہ دولہا (کالم ۲)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -906,13 +971,65 @@ export default function NewNikkahForm({
                   onChange={(e) => updateNested('groom', 'address', e.target.value)}
                 />
               </div>
+
+              <div className="form-group">
+                <label className="form-label">رابطہ فون دولہا (صرف ریکارڈ کے لیے)</label>
+                <input 
+                  type="text" 
+                  className="form-input font-num" 
+                  placeholder="0300-xxxxxxx" 
+                  value={formData.groom.phone}
+                  onChange={(e) => updateNested('groom', 'phone', formatPhone(e.target.value))}
+                />
+              </div>
             </div>
 
-            {/* وکیلِ دولہا کا بلاک */}
+            {/* سطر ۳: کالم ۲۱، ۲۱ الف، ۲۱ ب، ۲۲: ازدواجی کیفیت، بچے اور دوسری شادی */}
+            <div style={{ marginTop: '10px', background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+              <div className="form-row-3">
+                <div className="form-group">
+                  <label className="form-label">۲۱ (الف) آیا دولہا رنڈوا ہے یا طلاق یافتہ؟</label>
+                  <select 
+                    className="form-select"
+                    value={formData.groom.maritalStatus}
+                    onChange={(e) => updateNested('groom', 'maritalStatus', e.target.value)}
+                  >
+                    <option value="کنوارا">کنوارا</option>
+                    <option value="رنڈوا">رنڈوا</option>
+                    <option value="طلاق یافتہ">طلاق یافتہ</option>
+                    <option value="شادی شدہ (دوسری شادی)">شادی شدہ (دوسری شادی)</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">۲۱ (ب) پہلے سے موجود بیویاں / بچے ہیں تو تعداد و نام</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="مثال: ۲ بچے (علی، حسن) یا کوئی نہیں" 
+                    value={formData.groom.childrenCount ? `${formData.groom.childrenCount} بچے (${formData.groom.childrenNames || ''})` : (formData.groom.childrenNames || '')}
+                    onChange={(e) => updateNested('groom', 'childrenNames', e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">۲۱ و ۲۲: اجازت نامہ ثالثی کونسل نمبر و تاریخ</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="مراسلہ نمبر 124 مورخہ 10-02-2026 یا لاگو نہیں" 
+                    value={formData.groom.permissionLetterNoAndDate || ''}
+                    onChange={(e) => updateNested('groom', 'permissionLetterNoAndDate', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* کالم ۹ و ۱۰: وکیلِ دولہا کا بلاک (اختیاری) */}
             <div style={{ marginTop: '14px', background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                 <strong style={{ fontSize: '0.92rem', color: 'var(--primary-800)' }}>
-                  وکیلِ دولہا و تقرری:
+                  کالم ۹ و ۱۰: اگر دولہا کی طرف سے کوئی وکیل مقرر کیا گیا تو اس کا نام معہ ولدیت و سکونت (اختیاری):
                 </strong>
                 <div style={{ display: 'flex', gap: '14px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.84rem' }}>
@@ -944,7 +1061,7 @@ export default function NewNikkahForm({
                 <>
                   <div className="form-row-4">
                     <div className="form-group">
-                      <label className="form-label required">نام وکیلِ دولہا</label>
+                      <label className="form-label required">کالم ۹: نام وکیلِ دولہا</label>
                       <input 
                         type="text" 
                         className="form-input" 
@@ -974,18 +1091,6 @@ export default function NewNikkahForm({
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">رابطہ فون وکیل</label>
-                      <input 
-                        type="text" 
-                        className="form-input font-num" 
-                        placeholder="0301-xxxxxxx" 
-                        value={formData.groom?.vakilPhone || ''}
-                        onChange={(e) => updateNested('groom', 'vakilPhone', formatPhone(e.target.value))}
-                      />
-                    </div>
-                  </div>
-                  <div className="form-row-1">
-                    <div className="form-group">
                       <label className="form-label">سکونت / پتہ وکیلِ دولہا</label>
                       <input 
                         type="text" 
@@ -997,137 +1102,39 @@ export default function NewNikkahForm({
                     </div>
                   </div>
 
-                  {/* وکیل مقرر کرنے کے گواہان (اختیاری سیکشن) */}
-                  <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px dashed var(--border-color)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: 700, color: 'var(--primary-800)' }}>
-                        <input 
-                          type="checkbox"
-                          checked={Boolean(formData.groom?.hasVakilWitnesses)}
-                          onChange={(e) => updateNested('groom', 'hasVakilWitnesses', e.target.checked)}
-                        />
-                        <span>کیا وکیل مقرر کرنے کے گواہان درج کرنے ہیں؟ (اختیاری)</span>
-                      </label>
+                  {/* کالم ۱۰: دولہا کے وکیل کے تقرر کے بارے میں گواہوں کے نام معہ ولدیت و سکونت */}
+                  <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed var(--border-color)' }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--primary-800)', marginBottom: '8px' }}>
+                      کالم ۱۰: دولہا کے وکیل کے تقرر کے بارے میں گواہوں کے نام معہ ولدیت و سکونت:
                     </div>
-
-                    {formData.groom?.hasVakilWitnesses && (
-                      <div style={{ background: 'var(--bg-card)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)', marginTop: '6px' }}>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          دولہا کی جانب سے وکیل مقرر کیے جانے کے دو گواہان:
-                        </div>
-                        {/* گواہ ۱ برائے تقرر وکیل */}
-                        <div className="form-row-4" style={{ marginBottom: '8px' }}>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>نام گواہ اول تقررِ وکیل</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="محمد بلال"
-                              value={formData.groom?.vakilWitness1?.name || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness1 || {}), name: e.target.value };
-                                updateNested('groom', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>ولدیت</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="رشید احمد"
-                              value={formData.groom?.vakilWitness1?.fatherName || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness1 || {}), fatherName: e.target.value };
-                                updateNested('groom', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>شناختی کارڈ</label>
-                            <input 
-                              type="text" 
-                              className="form-input font-num" 
-                              placeholder="35201-xxxxxxx-x"
-                              value={formData.groom?.vakilWitness1?.cnic || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness1 || {}), cnic: formatCNIC(e.target.value) };
-                                updateNested('groom', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>سکونت / پتہ</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="لاہور"
-                              value={formData.groom?.vakilWitness1?.address || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness1 || {}), address: e.target.value };
-                                updateNested('groom', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* گواہ ۲ برائے تقرر وکیل */}
-                        <div className="form-row-4">
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>نام گواہ دوم تقررِ وکیل</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="کاشف علی"
-                              value={formData.groom?.vakilWitness2?.name || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness2 || {}), name: e.target.value };
-                                updateNested('groom', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>ولدیت</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="انور علی"
-                              value={formData.groom?.vakilWitness2?.fatherName || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness2 || {}), fatherName: e.target.value };
-                                updateNested('groom', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>شناختی کارڈ</label>
-                            <input 
-                              type="text" 
-                              className="form-input font-num" 
-                              placeholder="35201-xxxxxxx-x"
-                              value={formData.groom?.vakilWitness2?.cnic || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness2 || {}), cnic: formatCNIC(e.target.value) };
-                                updateNested('groom', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>سکونت / پتہ</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="لاہور"
-                              value={formData.groom?.vakilWitness2?.address || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.groom?.vakilWitness2 || {}), address: e.target.value };
-                                updateNested('groom', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                        </div>
+                    <div className="form-row-2">
+                      <div className="form-group">
+                        <label className="form-label">(۱) گواہ اول تقرر وکیل دولہا (نام، ولدیت و سکونت)</label>
+                        <input 
+                          type="text" 
+                          className="form-input" 
+                          placeholder="محمد بلال ولد رشید احمد سکونت لاہور"
+                          value={formData.groom?.vakilWitness1?.name ? `${formData.groom.vakilWitness1.name} ولد ${formData.groom.vakilWitness1.fatherName || ''} سکونت ${formData.groom.vakilWitness1.address || ''}` : ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            updateNested('groom', 'vakilWitness1', { ...formData.groom?.vakilWitness1, name: val });
+                          }}
+                        />
                       </div>
-                    )}
+                      <div className="form-group">
+                        <label className="form-label">(۲) گواہ دوم تقرر وکیل دولہا (نام، ولدیت و سکونت)</label>
+                        <input 
+                          type="text" 
+                          className="form-input" 
+                          placeholder="کاشف علی ولد انور علی سکونت لاہور"
+                          value={formData.groom?.vakilWitness2?.name ? `${formData.groom.vakilWitness2.name} ولد ${formData.groom.vakilWitness2.fatherName || ''} سکونت ${formData.groom.vakilWitness2.address || ''}` : ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            updateNested('groom', 'vakilWitness2', { ...formData.groom?.vakilWitness2, name: val });
+                          }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
@@ -1136,7 +1143,7 @@ export default function NewNikkahForm({
         )}
 
         {/* ============================================================ */}
-        {/* مرحلہ ۳: دلہن کے کوائف (Bride Details)                       */}
+        {/* مرحلہ ۳: دلہن کے کوائف (کالم ۴، ۵، ۵ الف، ۶، ۷، ۸)             */}
         {/* ============================================================ */}
         {(viewMode === 'full_review' || activeStep === 3) && (
           <div style={{ marginBottom: '24px', background: 'var(--bg-card)', border: '1.5px solid var(--gold-400)', borderRadius: '12px', padding: '18px' }}>
@@ -1147,10 +1154,10 @@ export default function NewNikkahForm({
               <span className="badge badge-gold">مرحلہ ۳ / ۵</span>
             </div>
 
-            {/* سطر ۱: دلہن بنیادی معلومات (4 کالمز میں سمٹی ہوئی) */}
+            {/* سطر ۱: کالم ۴: دُلہن اور اس کے والد کا نام معہ ان کی سکونت بالترتیب اور قومی شناختی کارڈ نمبر */}
             <div className="form-row-4">
               <div className="form-group">
-                <label className="form-label required">نام دلہن</label>
+                <label className="form-label required">نام دلہن (کالم ۴)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -1162,7 +1169,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label required">ولدیت دلہن</label>
+                <label className="form-label required">والد کا نام (کالم ۴)</label>
                 <input 
                   type="text" 
                   className="form-input" 
@@ -1174,7 +1181,7 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">شناختی کارڈ دلہن</label>
+                <label className="form-label">قومی شناختی کارڈ نمبر دلہن</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -1185,7 +1192,32 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">رابطہ فون نمبر دلہن / سرپرست</label>
+                <label className="form-label">قومی شناختی کارڈ نمبر والدِ دلہن</label>
+                <input 
+                  type="text" 
+                  className="form-input font-num" 
+                  placeholder="35201-xxxxxxx-x" 
+                  value={formData.bride.fatherCnic || ''}
+                  onChange={(e) => updateNested('bride', 'fatherCnic', formatCNIC(e.target.value))}
+                />
+              </div>
+            </div>
+
+            {/* سطر ۲: سکونت دلہن، فون، کالم ۵ (حیثیت)، کالم ۵ الف (بچے) */}
+            <div className="form-row-4">
+              <div className="form-group">
+                <label className="form-label">سکونت دلہن معہ پتہ (کالم ۴)</label>
+                <input 
+                  type="text" 
+                  className="form-input" 
+                  placeholder="اسلام پورہ، لاہور" 
+                  value={formData.bride.address}
+                  onChange={(e) => updateNested('bride', 'address', e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">رابطہ فون نمبر دلہن / سرپرست (ریکارڈ کے لیے)</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -1194,41 +1226,9 @@ export default function NewNikkahForm({
                   onChange={(e) => updateNested('bride', 'phone', formatPhone(e.target.value))}
                 />
               </div>
-            </div>
-
-            {/* سطر ۲: تاریخِ پیدائش، عمر سالوں میں، حیثیت، سکونت (4 کالمز) */}
-            <div className="form-row-4">
-              <div className="form-group">
-                <label className="form-label">
-                  <Calendar size={14} color="var(--gold-700)" />
-                  <span>تاریخِ پیدائش (کلنڈر)</span>
-                </label>
-                <input 
-                  type="date" 
-                  className="form-input font-num" 
-                  value={formData.bride.dob || ''}
-                  onChange={(e) => {
-                    const dob = e.target.value;
-                    updateNested('bride', 'dob', dob);
-                    const computed = calculateAgeFromDob(dob);
-                    if (computed) updateNested('bride', 'age', computed);
-                  }}
-                />
-              </div>
 
               <div className="form-group">
-                <label className="form-label required">عمر سالوں میں</label>
-                <input 
-                  type="text" 
-                  className="form-input font-num" 
-                  placeholder="مثال: 25" 
-                  value={formData.bride.age}
-                  onChange={(e) => updateNested('bride', 'age', e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">حیثیت دلہن (باکرہ / بیوہ / مطلقہ)</label>
+                <label className="form-label required">کالم ۵: آیا دلہن کنواری ہے یا بیوہ یا مطلقہ</label>
                 <select 
                   className="form-select"
                   value={formData.bride.maritalStatus}
@@ -1241,275 +1241,279 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">رہائشی پتہ / سکونت</label>
+                <label className="form-label">۵۔ (الف) اگر بیوہ یا مطلقہ ہے تو بچوں کی تعداد اور نام</label>
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="اسلام پورہ، لاہور" 
-                  value={formData.bride.address}
-                  onChange={(e) => updateNested('bride', 'address', e.target.value)}
+                  placeholder="مثال: ۱ بچہ (احمد) یا کوئی نہیں" 
+                  value={formData.bride.childrenNames || ''}
+                  onChange={(e) => updateNested('bride', 'childrenNames', e.target.value)}
                 />
               </div>
             </div>
 
-            {/* وکیلِ دلہن کا بلاک */}
-            <div style={{ marginTop: '14px', background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
-                <strong style={{ fontSize: '0.92rem', color: 'var(--gold-700)' }}>
-                  وکیلِ دلہن و تقرری:
+            {/* سطر ۳: کالم ۶: دلہن کی عمر یا تاریخِ پیدائش */}
+            <div className="form-row-2" style={{ background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)', marginTop: '8px' }}>
+              <div className="form-group">
+                <label className="form-label">
+                  <Calendar size={14} color="var(--gold-700)" />
+                  <span>تاریخِ پیدائش دلہن (کلنڈر)</span>
+                </label>
+                <input 
+                  type="date" 
+                  className="form-input font-num" 
+                  value={formData.bride.dob || ''}
+                  onChange={(e) => handleBrideDobChange(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label required">کالم ۶: دلہن کی عمر یا تاریخ پیدائش (سالوں میں)</label>
+                <input 
+                  type="text" 
+                  className="form-input font-num" 
+                  placeholder="مثال: 25" 
+                  value={formData.bride.age}
+                  onChange={(e) => updateNested('bride', 'age', e.target.value)}
+                />
+                {formData.bride.ageFull && (
+                  <div style={{ fontSize: '0.74rem', color: 'var(--gold-700)', marginTop: '3px', fontWeight: 600 }}>
+                    ⏱ تفصیلی عمر: {formData.bride.ageFull} (صرف دفتری ریکارڈ کے لیے محفوظ رہے گی)
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* کالم ۷: اگر دلہن کی طرف سے کوئی وکیل مقرر کیا گیا ہے تو اس کا نام معہ ولدیت و سکونت (لازمی - اختیاری کی آپشن ختم) */}
+            <div style={{ marginTop: '14px', background: '#fffbeb', padding: '14px', borderRadius: '10px', border: '1.5px solid var(--gold-400)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <strong style={{ fontSize: '0.94rem', color: 'var(--gold-700)' }}>
+                  کالم نمبر ۷: وکیلِ دلہن کا نام معہ ولدیت و سکونت (لازمی):
                 </strong>
-                <div style={{ display: 'flex', gap: '14px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.84rem' }}>
-                    <input 
-                      type="radio" 
-                      name="brideVakilToggle"
-                      checked={!formData.bride?.hasVakil}
-                      onChange={() => updateNested('bride', 'hasVakil', false)}
-                    />
-                    <span style={{ fontWeight: !formData.bride?.hasVakil ? 700 : 400, color: '#15803d' }}>
-                      ✓ دلہن خود حاضر مجلس ہے (وکیل کی حاجت نہیں)
-                    </span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.84rem' }}>
-                    <input 
-                      type="radio" 
-                      name="brideVakilToggle"
-                      checked={Boolean(formData.bride?.hasVakil)}
-                      onChange={() => updateNested('bride', 'hasVakil', true)}
-                    />
-                    <span style={{ fontWeight: formData.bride?.hasVakil ? 700 : 400 }}>
-                      وکیل کے ذریعے ایجاب و قبول
-                    </span>
-                  </label>
+                <span className="badge badge-gold" style={{ fontSize: '0.72rem' }}>وکیلِ دلہن لازمی ہے</span>
+              </div>
+
+              <div className="form-row-4">
+                <div className="form-group">
+                  <label className="form-label required">نام وکیلِ دلہن</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="محمد ارشد" 
+                    value={formData.bride?.vakilName || ''}
+                    onChange={(e) => updateNested('bride', 'vakilName', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label required">ولدیت وکیلِ دلہن</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="میاں خادم حسین" 
+                    value={formData.bride?.vakilFatherName || ''}
+                    onChange={(e) => updateNested('bride', 'vakilFatherName', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label required">سکونت / پتہ وکیلِ دلہن</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    placeholder="اسلام پورہ، لاہور" 
+                    value={formData.bride?.vakilAddress || ''}
+                    onChange={(e) => updateNested('bride', 'vakilAddress', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">شناختی کارڈ وکیل (دفتری ریکارڈ)</label>
+                  <input 
+                    type="text" 
+                    className="form-input font-num" 
+                    placeholder="35201-xxxxxxx-x" 
+                    value={formData.bride?.vakilCnic || ''}
+                    onChange={(e) => updateNested('bride', 'vakilCnic', formatCNIC(e.target.value))}
+                  />
                 </div>
               </div>
 
-              {formData.bride?.hasVakil && (
-                <>
+              {/* کالم ۸: دُلہن کے وکیل کے تقرر کے بارے میں گواہوں کے نام معہ ولدیت و سکونت اور ان کی دُلہن کے ساتھ رشتہ داری (لازمی) */}
+              <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed #d97706' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <strong style={{ fontSize: '0.9rem', color: 'var(--gold-700)' }}>
+                    کالم نمبر ۸: دُلہن کے وکیل کے تقرر کے بارے میں گواہوں کے نام معہ ولدیت و سکونت اور ان کی دُلہن کے ساتھ رشتہ داری (۲ گواہ لازمی):
+                  </strong>
+                  <span className="badge badge-gold" style={{ fontSize: '0.72rem' }}>۲ گواہان لازمی</span>
+                </div>
+
+                {/* گواہ ۱ برائے تقرر وکیل دلہن */}
+                <div style={{ background: '#ffffff', padding: '10px', borderRadius: '8px', border: '1px solid #fde68a', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#92400e', marginBottom: '4px' }}>
+                    (۱) گواہ اول تقررِ وکیلِ دلہن:
+                  </div>
                   <div className="form-row-4">
                     <div className="form-group">
-                      <label className="form-label required">نام وکیلِ دلہن</label>
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>نام گواہ اول</label>
                       <input 
                         type="text" 
                         className="form-input" 
-                        placeholder="محمد ارشد" 
-                        value={formData.bride?.vakilName || ''}
-                        onChange={(e) => updateNested('bride', 'vakilName', e.target.value)}
+                        placeholder="سید زوار شاہ"
+                        value={formData.bride?.vakilWitness1?.name || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness1 || {}), name: e.target.value };
+                          updateNested('bride', 'vakilWitness1', w);
+                        }}
+                        required
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">ولدیت وکیل</label>
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>ولدیت</label>
                       <input 
                         type="text" 
                         className="form-input" 
-                        placeholder="میاں خادم حسین" 
-                        value={formData.bride?.vakilFatherName || ''}
-                        onChange={(e) => updateNested('bride', 'vakilFatherName', e.target.value)}
+                        placeholder="سید علی شاہ"
+                        value={formData.bride?.vakilWitness1?.fatherName || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness1 || {}), fatherName: e.target.value };
+                          updateNested('bride', 'vakilWitness1', w);
+                        }}
+                        required
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">شناختی کارڈ وکیل</label>
-                      <input 
-                        type="text" 
-                        className="form-input font-num" 
-                        placeholder="35201-xxxxxxx-x" 
-                        value={formData.bride?.vakilCnic || ''}
-                        onChange={(e) => updateNested('bride', 'vakilCnic', formatCNIC(e.target.value))}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">رابطہ فون وکیل</label>
-                      <input 
-                        type="text" 
-                        className="form-input font-num" 
-                        placeholder="0322-xxxxxxx" 
-                        value={formData.bride?.vakilPhone || ''}
-                        onChange={(e) => updateNested('bride', 'vakilPhone', formatPhone(e.target.value))}
-                      />
-                    </div>
-                  </div>
-                  <div className="form-row-1">
-                    <div className="form-group">
-                      <label className="form-label">سکونت / پتہ وکیلِ دلہن</label>
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>سکونت / پتہ</label>
                       <input 
                         type="text" 
                         className="form-input" 
-                        placeholder="اسلام پورہ، لاہور" 
-                        value={formData.bride?.vakilAddress || ''}
-                        onChange={(e) => updateNested('bride', 'vakilAddress', e.target.value)}
+                        placeholder="لاہور"
+                        value={formData.bride?.vakilWitness1?.address || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness1 || {}), address: e.target.value };
+                          updateNested('bride', 'vakilWitness1', w);
+                        }}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>دلہن کے ساتھ رشتہ داری</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        placeholder="ماموں / چچا / بھائی"
+                        value={formData.bride?.vakilWitness1?.relation || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness1 || {}), relation: e.target.value };
+                          updateNested('bride', 'vakilWitness1', w);
+                        }}
+                        required
                       />
                     </div>
                   </div>
+                </div>
 
-                  {/* وکیل مقرر کرنے کے گواہان (اختیاری سیکشن) */}
-                  <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px dashed var(--border-color)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: 700, color: 'var(--gold-700)' }}>
-                        <input 
-                          type="checkbox"
-                          checked={Boolean(formData.bride?.hasVakilWitnesses)}
-                          onChange={(e) => updateNested('bride', 'hasVakilWitnesses', e.target.checked)}
-                        />
-                        <span>کیا وکیل مقرر کرنے کے گواہان درج کرنے ہیں؟ (اختیاری)</span>
-                      </label>
-                    </div>
-
-                    {formData.bride?.hasVakilWitnesses && (
-                      <div style={{ background: 'var(--bg-card)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border-color)', marginTop: '6px' }}>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          دلہن کی جانب سے وکیل مقرر کیے جانے کے دو گواہان:
-                        </div>
-                        {/* گواہ ۱ برائے تقرر وکیل */}
-                        <div className="form-row-4" style={{ marginBottom: '8px' }}>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>نام گواہ اول تقررِ وکیل</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="سید زوار شاہ"
-                              value={formData.bride?.vakilWitness1?.name || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness1 || {}), name: e.target.value };
-                                updateNested('bride', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>ولدیت</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="سید علی شاہ"
-                              value={formData.bride?.vakilWitness1?.fatherName || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness1 || {}), fatherName: e.target.value };
-                                updateNested('bride', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>شناختی کارڈ</label>
-                            <input 
-                              type="text" 
-                              className="form-input font-num" 
-                              placeholder="35202-xxxxxxx-x"
-                              value={formData.bride?.vakilWitness1?.cnic || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness1 || {}), cnic: formatCNIC(e.target.value) };
-                                updateNested('bride', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>سکونت / پتہ</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="لاہور"
-                              value={formData.bride?.vakilWitness1?.address || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness1 || {}), address: e.target.value };
-                                updateNested('bride', 'vakilWitness1', w);
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* گواہ ۲ برائے تقرر وکیل */}
-                        <div className="form-row-4">
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>نام گواہ دوم تقررِ وکیل</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="کامران یوسف"
-                              value={formData.bride?.vakilWitness2?.name || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness2 || {}), name: e.target.value };
-                                updateNested('bride', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>ولدیت</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="محمد یوسف"
-                              value={formData.bride?.vakilWitness2?.fatherName || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness2 || {}), fatherName: e.target.value };
-                                updateNested('bride', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>شناختی کارڈ</label>
-                            <input 
-                              type="text" 
-                              className="form-input font-num" 
-                              placeholder="35201-xxxxxxx-x"
-                              value={formData.bride?.vakilWitness2?.cnic || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness2 || {}), cnic: formatCNIC(e.target.value) };
-                                updateNested('bride', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" style={{ fontSize: '0.78rem' }}>سکونت / پتہ</label>
-                            <input 
-                              type="text" 
-                              className="form-input" 
-                              placeholder="لاہور"
-                              value={formData.bride?.vakilWitness2?.address || ''}
-                              onChange={(e) => {
-                                const w = { ...(formData.bride?.vakilWitness2 || {}), address: e.target.value };
-                                updateNested('bride', 'vakilWitness2', w);
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
+                {/* گواہ ۲ برائے تقرر وکیل دلہن */}
+                <div style={{ background: '#ffffff', padding: '10px', borderRadius: '8px', border: '1px solid #fde68a' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#92400e', marginBottom: '4px' }}>
+                    (۲) گواہ دوم تقررِ وکیلِ دلہن:
                   </div>
-                </>
-              )}
+                  <div className="form-row-4">
+                    <div className="form-group">
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>نام گواہ دوم</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        placeholder="کامران یوسف"
+                        value={formData.bride?.vakilWitness2?.name || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness2 || {}), name: e.target.value };
+                          updateNested('bride', 'vakilWitness2', w);
+                        }}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>ولدیت</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        placeholder="محمد یوسف"
+                        value={formData.bride?.vakilWitness2?.fatherName || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness2 || {}), fatherName: e.target.value };
+                          updateNested('bride', 'vakilWitness2', w);
+                        }}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>سکونت / پتہ</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        placeholder="لاہور"
+                        value={formData.bride?.vakilWitness2?.address || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness2 || {}), address: e.target.value };
+                          updateNested('bride', 'vakilWitness2', w);
+                        }}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label required" style={{ fontSize: '0.78rem' }}>دلہن کے ساتھ رشتہ داری</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        placeholder="خالو / پھوپھا / کزن"
+                        value={formData.bride?.vakilWitness2?.relation || ''}
+                        onChange={(e) => {
+                          const w = { ...(formData.bride?.vakilWitness2 || {}), relation: e.target.value };
+                          updateNested('bride', 'vakilWitness2', w);
+                        }}
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+              </div>
             </div>
           </div>
         )}
 
         {/* ============================================================ */}
-        {/* مرحلہ ۴: نکاح، شرعی گواہان، حق مہر و شرائط                    */}
+        {/* مرحلہ ۴: شادی کے گواہان (کالم ۱۱) و حق مہر و شرائط (کالم ۱۳ تا ۲۰) */}
         {/* ============================================================ */}
         {(viewMode === 'full_review' || activeStep === 4) && (
           <div style={{ marginBottom: '24px', background: 'var(--bg-card)', border: '1.5px solid var(--border-color)', borderRadius: '12px', padding: '18px' }}>
             <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '8px', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ color: 'var(--primary-800)', margin: 0, fontSize: '1.1rem' }}>
-                ۴۔ شرعی گواہان، حق مہر و شرائطِ نکاح
+                ۴۔ شادی کے گواہان، حق مہر و شرائطِ عقد
               </h3>
               <span className="badge badge-green">مرحلہ ۴ / ۵</span>
             </div>
 
-            {/* بخش ۱: شرعی گواہانِ نکاح (۲ معتبر گواہ) */}
+            {/* کالم نمبر ۱۱: شادی کے گواہوں کے نام معہ ولدیت و سکونت */}
             <div style={{ marginBottom: '20px', background: 'var(--bg-card-subtle)', padding: '16px', borderRadius: '10px', border: '1.5px solid var(--primary-300)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                 <div>
                   <h4 style={{ margin: 0, color: 'var(--primary-900)', fontSize: '1.02rem', fontWeight: 800 }}>
-                    شرعی گواہانِ نکاح (۲ معتبر گواہ):
+                    کالم نمبر ۱۱: شادی کے گواہوں کے نام معہ ولدیت و سکونت:
                   </h4>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    عقدِ نکاح کے شرعی نفاذ کے لیے دو عاقل و بالغ گواہان (دولہا یا دلہن کی طرف سے مخصوص ہونا ضروری نہیں)
+                    💡 نوٹ: شناختی کارڈ اور رابطہ فون نمبر دفتری ریکارڈ کے لیے محفوظ رہیں گے اور دستخط کالم ۲۵ میں لیے جائیں گے، جبکہ اصل فارم پر صرف نام، ولدیت اور سکونت ظاہر ہوگی۔
                   </div>
                 </div>
-                <span className="badge badge-green">۲ شرعی گواہ لازمی</span>
+                <span className="badge badge-green">۲ شادی گواہ لازمی</span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-                {/* شرعی گواہ اول */}
+                {/* شادی گواہ اول */}
                 <div style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--primary-800)', marginBottom: '8px' }}>
-                    ۱۔ شرعی گواہ اول:
+                    (۱) شادی کا گواہ اول:
                   </div>
                   <div className="form-row-2">
                     <div className="form-group">
@@ -1537,7 +1541,7 @@ export default function NewNikkahForm({
                   </div>
                   <div className="form-row-2">
                     <div className="form-group">
-                      <label className="form-label">شناختی کارڈ گواہ اول</label>
+                      <label className="form-label">شناختی کارڈ (دفتری ریکارڈ)</label>
                       <input 
                         type="text" 
                         className="form-input font-num" 
@@ -1547,7 +1551,7 @@ export default function NewNikkahForm({
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">رابطہ فون نمبر</label>
+                      <label className="form-label">رابطہ فون نمبر (دفتری ریکارڈ)</label>
                       <input 
                         type="text" 
                         className="form-input font-num" 
@@ -1558,21 +1562,22 @@ export default function NewNikkahForm({
                     </div>
                   </div>
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label">سکونت و پتہ گواہ اول</label>
+                    <label className="form-label required">سکونت و پتہ گواہ اول</label>
                     <input 
                       type="text" 
                       className="form-input" 
                       placeholder="ماڈل ٹاؤن، لاہور" 
                       value={formData.witnessGroom1?.address || ''}
                       onChange={(e) => updateNested('witnessGroom1', 'address', e.target.value)}
+                      required
                     />
                   </div>
                 </div>
 
-                {/* شرعی گواہ دوم */}
+                {/* شادی گواہ دوم */}
                 <div style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--primary-800)', marginBottom: '8px' }}>
-                    ۲۔ شرعی گواہ دوم:
+                    (۲) شادی کا گواہ دوم:
                   </div>
                   <div className="form-row-2">
                     <div className="form-group">
@@ -1600,7 +1605,7 @@ export default function NewNikkahForm({
                   </div>
                   <div className="form-row-2">
                     <div className="form-group">
-                      <label className="form-label">شناختی کارڈ گواہ دوم</label>
+                      <label className="form-label">شناختی کارڈ (دفتری ریکارڈ)</label>
                       <input 
                         type="text" 
                         className="form-input font-num" 
@@ -1610,7 +1615,7 @@ export default function NewNikkahForm({
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">رابطہ فون نمبر</label>
+                      <label className="form-label">رابطہ فون نمبر (دفتری ریکارڈ)</label>
                       <input 
                         type="text" 
                         className="form-input font-num" 
@@ -1621,43 +1626,37 @@ export default function NewNikkahForm({
                     </div>
                   </div>
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label">سکونت و پتہ گواہ دوم</label>
+                    <label className="form-label required">سکونت و پتہ گواہ دوم</label>
                     <input 
                       type="text" 
                       className="form-input" 
                       placeholder="مسلم ٹاؤن، لاہور" 
                       value={formData.witnessBride1?.address || ''}
                       onChange={(e) => updateNested('witnessBride1', 'address', e.target.value)}
+                      required
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* بخش ۲: حق مہر، طلائی زیورات و شرائط */}
+            {/* کالم ۱۳ تا ۲۰: حق مہر، طلائی زیورات و شرائط */}
             <div style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-900)', marginBottom: '10px' }}>
-              حق مہر و شرائطِ عقد:
+              حق مہر و شرائطِ عقد (کالم ۱۳ تا ۲۰):
             </div>
 
-            {/* سطر ۱: کل رقم مہر، لفظوں میں، سونا/جائیداد (3 کالمز) */}
+            {/* سطر ۱: کالم ۱۳ (رقم مہر)، لفظوں میں، کالم ۱۶ (جائیداد/سونا) */}
             <div className="form-row-3">
               <div className="form-group">
-                <label className="form-label required">کل رقم حق مہر</label>
+                <label className="form-label required">کالم ۱۳: مہر کی رقم</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
-                  placeholder="500,000/- یا تفصیل" 
+                  placeholder="500,000/- یا رقم" 
                   value={formData.mehr?.totalAmount || ''}
                   onChange={(e) => updateNested('mehr', 'totalAmount', e.target.value)}
                   required
                 />
-                <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
-                  {['/-', 'تقریباً', 'پانچ لاکھ روپے', 'دس لاکھ روپے'].map(t => (
-                    <button key={t} type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '2px 6px' }} onClick={() => updateNested('mehr', 'totalAmount', (formData.mehr?.totalAmount || '') + ' ' + t)}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="form-group">
@@ -1672,21 +1671,21 @@ export default function NewNikkahForm({
               </div>
 
               <div className="form-group">
-                <label className="form-label">طلائی زیورات / جائیداد و دیگر مہر</label>
+                <label className="form-label">کالم ۱۶: مہر کے عوض جائیداد / طلائی زیورات کی صراحت و قیمت</label>
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="پانچ تولہ طلائی زیورات یا جائیداد" 
+                  placeholder="کوئی جائیداد نہیں یا ۵ تولہ زیورات مالیتی..." 
                   value={formData.mehr?.goldWeight || ''}
                   onChange={(e) => updateNested('mehr', 'goldWeight', e.target.value)}
                 />
               </div>
             </div>
 
-            {/* سطر ۲: مہر معجل، مہر مؤجل، موقع پر ادائیگی (3 کالمز) */}
+            {/* سطر ۲: کالم ۱۴ (معجل و غیر معجل)، کالم ۱۵ (موقع پر ادائیگی) */}
             <div className="form-row-3" style={{ marginTop: '12px', background: 'var(--bg-card-subtle)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
               <div className="form-group">
-                <label className="form-label">مہر معجل (نقد فوری ادا شدہ)</label>
+                <label className="form-label">کالم ۱۴: مہر کی کتنی رقم معجل ہے</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -1694,17 +1693,10 @@ export default function NewNikkahForm({
                   value={formData.mehr?.muajjal || ''}
                   onChange={(e) => updateNested('mehr', 'muajjal', e.target.value)}
                 />
-                <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
-                  {['کل معجل', 'نصف معجل', 'موقع پر ادا'].map(t => (
-                    <button key={t} type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '2px 6px' }} onClick={() => updateNested('mehr', 'muajjal', t)}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">مہر مؤجل (واجب الادا عند الطلب)</label>
+                <label className="form-label">کالم ۱۴: کتنی غیر معجل (مؤجل) ہے</label>
                 <input 
                   type="text" 
                   className="form-input font-num" 
@@ -1712,85 +1704,67 @@ export default function NewNikkahForm({
                   value={formData.mehr?.muwajjal || ''}
                   onChange={(e) => updateNested('mehr', 'muwajjal', e.target.value)}
                 />
-                <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
-                  {['کل غیر معجل', 'عند الطلب', 'صفر'].map(t => (
-                    <button key={t} type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '2px 6px' }} onClick={() => updateNested('mehr', 'muwajjal', t)}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">موقع پر ادا شدہ مہر</label>
+                <label className="form-label">کالم ۱۵: آیا مہر کا کچھ حصہ موقع پر ادا کیا گیا، کس قدر</label>
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="موقع پر ادا شدہ" 
+                  placeholder="موقع پر ادا شدہ یا کل معجل ادا شدہ" 
                   value={formData.mehr?.paidAtNikkah || ''}
                   onChange={(e) => updateNested('mehr', 'paidAtNikkah', e.target.value)}
                 />
               </div>
             </div>
 
-            {/* سطر ۳: خصوصی شرائط و دستاویزات (2 کالمز) */}
+            {/* سطر ۳: کالم ۱۷ (خاص شرائط)، کالم ۲۰ (دستاویزات مہر و نان نفقہ) */}
             <div className="form-row-2" style={{ marginTop: '12px' }}>
               <div className="form-group">
-                <label className="form-label">خصوصی شرائطِ نکاح</label>
+                <label className="form-label">کالم ۱۷: خاص شرائط اگر کوئی ہوں</label>
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="نان نفقہ اور رہائش کا بندوبست" 
+                  placeholder="نان نفقہ اور رہائش کا بندوبست یا کوئی خاص شرط نہیں" 
                   value={formData.mehr?.specialConditions || ''}
                   onChange={(e) => updateNested('mehr', 'specialConditions', e.target.value)}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">دستاویزات بابت مہر و نفقہ</label>
+                <label className="form-label">کالم ۲۰: آیا شادی پر مہر و نفقہ کی دستاویز تیار کی گئی ہے، مختصر مندرجات</label>
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="رسید مہر الگ سے تیار کی گئی ہے۔" 
+                  placeholder="رسید مہر الگ سے تیار کی گئی۔" 
                   value={formData.mehr?.dowerDocs || ''}
                   onChange={(e) => updateNested('mehr', 'dowerDocs', e.target.value)}
                 />
               </div>
             </div>
 
-            {/* سطر ۴: طلاق تفویض، پابندی، سابقہ بیوی (3 کالمز) */}
-            <div className="form-row-3" style={{ marginTop: '12px' }}>
+            {/* سطر ۴: کالم ۱۸ (حق طلاق تفویض) و کالم ۱۹ (شوہر کے حق طلاق پر پابندی) */}
+            <div className="form-row-2" style={{ marginTop: '12px' }}>
               <div className="form-group">
-                <label className="form-label">تفویضِ طلاق (خاوند نے بیوی کو حق دیا؟)</label>
+                <label className="form-label">کالم ۱۸: آیا شوہر نے طلاق کا حق بیوی کو تفویض کر دیا ہے اگر کر دیا ہے تو کونسی شرائط پر؟</label>
                 <select 
                   className="form-select"
                   value={formData.mehr?.delegatedDivorce}
                   onChange={(e) => updateNested('mehr', 'delegatedDivorce', e.target.value)}
                 >
                   <option value="نہیں">نہیں</option>
-                  <option value="ہاں">ہاں (تفویض کیا گیا)</option>
+                  <option value="ہاں (تفویض کیا گیا)">ہاں (تفویض کیا گیا)</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">شوہر کے حقِ طلاق پر کوئی شرائط؟</label>
+                <label className="form-label">کالم ۱۹: آیا شوہر کے طلاق کے حق پر کسی قسم کی پابندی لگائی گئی ہے ؟</label>
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="کوئی نہیں" 
+                  placeholder="کوئی پابندی نہیں لگائی گئی" 
                   value={formData.mehr?.husbandRestrictions || ''}
                   onChange={(e) => updateNested('mehr', 'husbandRestrictions', e.target.value)}
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">سابقہ بیوی / ثالثی کونسل کی اجازت</label>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  placeholder="نہیں / اجازت نمبر" 
-                  value={formData.mehr?.existingWives || ''}
-                  onChange={(e) => updateNested('mehr', 'existingWives', e.target.value)}
                 />
               </div>
             </div>
@@ -1798,14 +1772,14 @@ export default function NewNikkahForm({
         )}
 
         {/* ============================================================ */}
-        {/* مرحلہ ۵: سکیننگ، دستخط و دستاویزات ہب (یکجا شدہ سنٹرل مقام)      */}
+        {/* مرحلہ ۵: دستخط، مہرات، شناختی کارڈز والٹ و حلف نامہ ختم نبوت ﷺ */}
         {/* ============================================================ */}
         {(viewMode === 'full_review' || activeStep === 5) && (
           <div style={{ marginBottom: '24px', background: 'var(--bg-card)', border: '2px solid var(--primary-600)', borderRadius: '12px', padding: '18px' }}>
             <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '8px', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h3 style={{ color: 'var(--primary-800)', margin: 0, fontSize: '1.15rem' }}>
-                  ۵۔ سکیننگ، دستخط و مہر جات ہب (Signatures & Documents Vault)
+                  ۵۔ دستخط و مہر جات، والٹ اور حلف نامہ برائے عقیدہ ختم نبوت ﷺ
                 </h3>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                   💡 تمام دستخط شفاف (Transparent PNG) محفوظ ہوتے ہیں تاکہ پرنٹ پر الفاظ یا لکیروں کے اوپر بھی صاف نظر آئیں۔
@@ -1817,7 +1791,7 @@ export default function NewNikkahForm({
             {/* بخش ۱: شناختی کارڈز سکیننگ (دولہا و دلہن) */}
             <div style={{ marginBottom: '20px', background: 'var(--bg-card-subtle)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
               <div style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-900)', marginBottom: '10px' }}>
-                الف: شناختی کارڈز (CNIC Front & Back):
+                الف: شناختی کارڈز والٹ (CNIC Front & Back):
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -1903,8 +1877,8 @@ export default function NewNikkahForm({
               </div>
             </div>
 
-            {/* بخش ۲: تمام ۱۰ باضابطہ دستخط و مہر جات مع آٹو ٹرانسپیرنسی */}
-            <div>
+            {/* بخش ۲: تمام ۱۰ باضابطہ دستخط و مہر جات */}
+            <div style={{ marginBottom: '20px' }}>
               <div style={{ fontWeight: 800, fontSize: '0.94rem', color: 'var(--primary-900)', marginBottom: '10px' }}>
                 ب: دستخط، انگوٹھا جات و مہر رجسٹرار (کل ۱۰ خانے):
               </div>
@@ -1961,7 +1935,7 @@ export default function NewNikkahForm({
                             <input 
                               type="file" 
                               accept="image/*" 
-                              style={{ display: 'none' }}
+                              style={{ display: 'none' }} 
                               onChange={(e) => handleSignatureUpload(slot.key, e.target.files?.[0])}
                             />
                           </label>
@@ -1976,12 +1950,36 @@ export default function NewNikkahForm({
                 })}
               </div>
             </div>
+
+            {/* بخش ۳: باضابطہ حلف نامہ برائے عقیدہ ختم نبوت ﷺ */}
+            <div style={{ background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: '10px', padding: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <ShieldCheck size={20} color="#b45309" />
+                <h4 style={{ margin: 0, color: '#92400e', fontSize: '1.05rem', fontWeight: 900 }}>
+                  حلف نامہ برائے عقیدہ ختم نبوت ﷺ (فارم دوم)
+                </h4>
+              </div>
+
+              <div style={{ background: '#ffffff', padding: '12px 16px', borderRadius: '8px', border: '1px solid #fde68a', fontSize: '0.88rem', lineHeight: '1.9', color: '#1f2937', textAlign: 'justify', fontWeight: 600 }}>
+                ”میں مسلمان ہوں اور نبی حضرت محمد ﷺ کے آخری، حتمی اور غیر مشروط خاتم النبیین ہونے پر ایمان رکھتا/رکھتی ہوں۔ میں ایسے کسی بھی شخص کو نہیں مانتا/مانتی ہوں جو محمد ﷺ کے بعد لفظ ”نبی“ کی کسی بھی تشریح یا کسی بھی ممکنہ حوالے سے نبی ہونے کا دعویٰ کرے، یا نبوت کے ایسے مدعی کو نبی یا مذہبی مصلح یا مسلمان ہی نہیں مانتا/مانتی ہوں۔ میں مرزا غلام احمد قادیانی کو جھوٹا نبی سمجھتا/سمجھتی ہوں اور اس کے لاہوری یا قادیانی گروپ سے تعلق رکھنے والے پیروکاروں کو غیر مسلم سمجھتا/سمجھتی ہوں۔“
+              </div>
+
+              <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.86rem', fontWeight: 700, color: '#92400e' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={Boolean(formData.halafnamaAccepted)} 
+                    onChange={(e) => updateField('halafnamaAccepted', e.target.checked)}
+                  />
+                  <span>✓ فریقین (دولہا، دلہن، نکاح خواں) اس حلف نامے کا مکمل اقرار و تصدیق کرتے ہیں اور اس پر ایمان رکھتے ہیں۔</span>
+                </label>
+              </div>
+            </div>
+
           </div>
         )}
 
-        {/* ============================================================ */}
-        {/* نیچے نیویگیشن بٹنز (Previous, Next, Save)                     */}
-        {/* ============================================================ */}
+        {/* نیویگیشن بٹنز (Previous, Next, Save) */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', padding: '14px', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             {viewMode === 'wizard' && activeStep > 1 && (

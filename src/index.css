@@ -851,18 +851,515 @@ h1, h2, h3, h4, .font-nastaliq {
 }
 
 /* =====================================================================
-   پرنٹنگ میڈیا کیوری برائے ۴ سرکاری پرتیں (Official 4-Copy Print Rules)
+   نکاح نامہ فارم دوم سرکاری ڈیزائن سسٹم (Official Form II Print Engine)
+   ===================================================================== */
+.select-wrapper-compact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card-subtle);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.ctrl-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary-800);
+}
+
+.compact-select {
+  padding: 3px 6px;
+  font-size: 0.8rem;
+  min-width: 140px;
+}
+
+/* سنگل پیج کنٹینر */
+.nikkah-single-page {
+  background: #ffffff !important;
+  color: #000000 !important;
+  direction: rtl;
+  text-align: right;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Jameel Noori Nastaleeq', 'Mehr Nastaliq Web', 'Noto Nastaliq Urdu', serif;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+/* بیرونی ڈبل باؤنڈری */
+.nikkah-border-outer {
+  border: 2.5px solid #000000;
+  padding: 2px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.nikkah-border-inner {
+  border: 1px solid #000000;
+  box-sizing: border-box;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* سرکاری واٹر مارک */
+.nikkah-watermark-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* پبلشر مہر برائے بایاں کنارہ */
+.nikkah-publisher-margin {
+  position: absolute;
+  left: -24px;
+  bottom: 90px;
+  transform: rotate(-90deg);
+  transform-origin: left bottom;
+  font-size: 6.5pt;
+  font-family: serif;
+  color: #333333;
+  z-index: 5;
+  white-space: nowrap;
+}
+
+/* ہیڈر بلاک */
+.nikkah-header-block {
+  padding: 4px 8px 2px 8px;
+  border-bottom: 1.5px solid #000000;
+  position: relative;
+  z-index: 2;
+}
+
+.nikkah-rules-subtext {
+  font-size: 7.2pt;
+  text-align: right;
+  line-height: 1.25;
+  font-weight: normal;
+  color: #111111;
+  margin-bottom: 2px;
+}
+
+.nikkah-header-main-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.nikkah-hdr-right-meta {
+  font-size: 8.5pt;
+  line-height: 1.6;
+  font-weight: 500;
+  min-width: 120px;
+}
+
+.font-num-bold {
+  font-family: 'Plus Jakarta Sans', monospace, sans-serif;
+  font-weight: 700;
+}
+
+.nikkah-hdr-center-title {
+  text-align: center;
+  flex: 1;
+}
+
+.form-num-tag, .rules-tag {
+  font-size: 8pt;
+  line-height: 1.2;
+}
+
+.nikkah-title-urdu {
+  font-size: 26pt;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0;
+  padding: 0;
+  color: #000000;
+  letter-spacing: 0.5px;
+}
+
+.nikkah-thana-line {
+  font-size: 9pt;
+  margin-top: 1px;
+}
+
+.nikkah-hdr-left-page {
+  min-width: 60px;
+  text-align: left;
+}
+
+.nikkah-reg-page-num {
+  font-size: 16pt;
+  font-weight: bold;
+  font-family: 'Jameel Noori Nastaleeq', serif;
+}
+
+/* کالم ۱ بار */
+.nikkah-col1-bar {
+  padding: 2px 8px;
+  border-bottom: 1px solid #000000;
+  font-size: 8.8pt;
+  line-height: 1.6;
+  position: relative;
+  z-index: 2;
+}
+
+.col1-line1, .col1-line2 {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.fill-val {
+  font-weight: 700;
+}
+
+/* بریکٹ والی قطار (Brace Row) */
+.nikkah-brace-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #000000;
+  padding: 2px 6px;
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+.nikkah-q-box {
+  width: 44%;
+  min-width: 44%;
+  max-width: 44%;
+  font-size: 8.2pt;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 2px;
+  color: #000000;
+}
+
+.nikkah-ans-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding-right: 4px;
+  font-size: 8.8pt;
+  line-height: 1.35;
+  min-height: 24px;
+}
+
+.nikkah-line-text {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 18px;
+}
+
+.blank-fill-line {
+  display: inline-block;
+  width: 100%;
+  border-bottom: 1px solid #555555;
+  min-height: 14px;
+}
+
+.witness-idx {
+  font-weight: bold;
+  margin-left: 4px;
+  font-family: serif;
+}
+
+/* سنگل لائن والی قطار */
+.nikkah-single-line-row {
+  display: flex;
+  align-items: baseline;
+  border-bottom: 1px solid #000000;
+  padding: 2px 6px;
+  position: relative;
+  z-index: 2;
+  gap: 8px;
+  min-height: 22px;
+  box-sizing: border-box;
+}
+
+.single-q {
+  font-size: 8.2pt;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #000000;
+}
+
+.single-ans {
+  flex: 1;
+  border-bottom: 1px solid #555555;
+  min-height: 17px;
+  padding: 0 4px;
+  font-size: 8.8pt;
+}
+
+/* نادرا شناختی کارڈ کے ۱۳ خانوں کا گرڈ */
+.cnic-grid-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  direction: ltr !important;
+  margin-top: 1px;
+}
+
+.cnic-group {
+  display: inline-flex;
+  border: 1px solid #000000;
+  background: #ffffff;
+}
+
+.cnic-cell {
+  width: 12px;
+  height: 15px;
+  line-height: 15px;
+  text-align: center;
+  font-size: 8pt;
+  font-family: 'Plus Jakarta Sans', monospace, sans-serif;
+  font-weight: 700;
+  color: #000000;
+  border-right: 1px solid #000000;
+}
+
+.cnic-cell:last-child {
+  border-right: none;
+}
+
+.cnic-sep {
+  font-weight: bold;
+  font-size: 9pt;
+  padding: 0 1px;
+  color: #000000;
+}
+
+.cnic-label-inline {
+  font-size: 7.2pt;
+  margin-left: 4px;
+  color: #222222;
+}
+
+.nikkah-cnic-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+/* پرت لیبل برائے صفحہ دوم */
+.nikkah-purt-top-header {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 2px 8px;
+  border-bottom: 1.5px solid #000000;
+  position: relative;
+  z-index: 2;
+  min-height: 32px;
+}
+
+.nikkah-purt-badge-text {
+  font-size: 18pt;
+  font-weight: 800;
+  font-family: 'Jameel Noori Nastaleeq', serif;
+  color: #000000;
+}
+
+.nikkah-purt-sub {
+  font-size: 9pt;
+  font-weight: normal;
+  margin-right: 6px;
+}
+
+/* حلف نامہ برائے ختم نبوت */
+.nikkah-halaf-section {
+  padding: 3px 6px;
+  border-bottom: 1.5px solid #000000;
+  position: relative;
+  z-index: 2;
+}
+
+.nikkah-halaf-title {
+  text-align: center;
+  font-size: 10.5pt;
+  font-weight: 800;
+  text-decoration: underline;
+  margin-bottom: 1px;
+}
+
+.nikkah-halaf-body {
+  font-size: 7pt;
+  line-height: 1.45;
+  text-align: justify;
+  color: #000000;
+}
+
+/* دستخط اور شناختی کارڈ باکسز */
+.nikkah-sig-grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.nikkah-sig-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sig-item-box {
+  border: 1px solid #333333;
+  padding: 3px 4px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 58px;
+}
+
+.sig-dual-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.sig-sub-half {
+  border: 1px solid #333333;
+  padding: 3px 4px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 58px;
+}
+
+.sig-item-title {
+  font-size: 7.8pt;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 1px;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.sig-draw-line {
+  border-bottom: 1px solid #000000;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 1px 0;
+}
+
+.sig-draw-img {
+  max-height: 22px;
+  max-width: 90%;
+  object-fit: contain;
+}
+
+.sig-item-name {
+  font-size: 7.2pt;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 2px;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sig-witness-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-bottom: 1px dashed #aaaaaa;
+  padding-bottom: 2px;
+}
+
+.sig-witness-unit:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sig-witness-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7.2pt;
+  font-weight: 700;
+}
+
+.w-num {
+  font-size: 7.2pt;
+  font-weight: 700;
+}
+
+.w-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A3 کھلا رجسٹر کنٹینر */
+.nikkah-a3-spread-container {
+  display: flex;
+  flex-direction: row;
+  direction: rtl;
+  gap: 10px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 6px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+}
+
+.nikkah-a3-spread-container .nikkah-single-page {
+  flex: 1;
+  max-width: 50%;
+  min-width: 0;
+}
+
+/* پورٹریٹ کنٹینر */
+.nikkah-portrait-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.portrait-page-sheet {
+  background: #ffffff;
+  padding: 6px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+/* =====================================================================
+   پرنٹنگ میڈیا کیوری برائے باضابطہ طباعت
    ===================================================================== */
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 10mm;
-  }
-
   body {
     background: #ffffff !important;
     color: #000000 !important;
     padding: 0 !important;
+    margin: 0 !important;
   }
 
   .no-print {
@@ -885,21 +1382,44 @@ h1, h2, h3, h4, .font-nastaliq {
     margin: 0 !important;
   }
 
-  .app-container {
+  .nikkah-print-stage {
     padding: 0 !important;
-    max-width: 100% !important;
+    background: #ffffff !important;
   }
 
-  .printable-certificate {
+  .nikkah-a3-spread-container {
     box-shadow: none !important;
-    border: 6px double #064e3b !important;
+    padding: 0 !important;
+    margin: 0 !important;
     max-width: 100% !important;
-    margin: 0 0 20px 0 !important;
+    width: 100% !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
-  .printable-certificate:not(:last-child) {
+  .portrait-page-sheet {
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .nikkah-copy-wrapper {
+    margin-bottom: 0 !important;
+  }
+
+  .nikkah-copy-wrapper:not(:last-child) {
     page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .portrait-page-sheet:first-child {
+    page-break-after: always !important;
+    break-after: page !important;
   }
 }
+
 

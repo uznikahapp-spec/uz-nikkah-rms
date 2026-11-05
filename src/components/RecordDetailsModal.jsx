@@ -334,8 +334,15 @@ export default function RecordDetailsModal({ record, onClose, onEdit, onPrint, o
 
             {/* نکاح خواں تفصیل */}
             <div style={{ background: 'var(--bg-card-subtle)', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block' }}>نکاح کس نے پڑھایا:</span>
-              {record.officiantType === 'guest' && record.guestOfficiant?.name ? (
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block' }}>کالم ۲۳: نکاح خواں کا نام و پتہ:</span>
+              {record.nikkahKhawan?.name ? (
+                <div>
+                  <strong style={{ color: 'var(--primary-800)' }}>{record.nikkahKhawan.name}</strong>
+                  {record.nikkahKhawan.fatherName && <div style={{ fontSize: '0.78rem' }}>ولد {record.nikkahKhawan.fatherName}</div>}
+                  {record.nikkahKhawan.address && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>سکونت: {record.nikkahKhawan.address}</div>}
+                  {record.nikkahKhawan.phone && <div className="font-num" style={{ fontSize: '0.8rem', color: 'var(--primary-700)' }}>{record.nikkahKhawan.phone}</div>}
+                </div>
+              ) : record.officiantType === 'guest' && record.guestOfficiant?.name ? (
                 <div>
                   <strong style={{ color: 'var(--primary-800)' }}>{record.guestOfficiant.name}</strong>
                   {record.guestOfficiant.fatherName && <div style={{ fontSize: '0.78rem' }}>ولد {record.guestOfficiant.fatherName}</div>}
@@ -344,8 +351,8 @@ export default function RecordDetailsModal({ record, onClose, onEdit, onPrint, o
                 </div>
               ) : (
                 <div>
-                  <strong style={{ color: '#064e3b' }}>ذاتی (خود نکاح رجسٹرار)</strong>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>مجاز نکاح رجسٹرار دفتر</div>
+                  <strong style={{ color: '#064e3b' }}>مولانا قاری محمد اسماعیل صدیقی</strong>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>جامع مسجد، سبزہ زار، لاہور</div>
                 </div>
               )}
             </div>
@@ -506,22 +513,24 @@ export default function RecordDetailsModal({ record, onClose, onEdit, onPrint, o
               </div>
               <p><strong>نام گرامی:</strong> {record.groom?.name}</p>
               <p><strong>ولدیت:</strong> {record.groom?.fatherName}</p>
-              <p><strong>شناختی کارڈ:</strong> <span className="font-num">{record.groom?.cnic || 'درج نہیں'}</span></p>
+              <p><strong>شناختی کارڈ دولہا:</strong> <span className="font-num">{record.groom?.cnic || 'درج نہیں'}</span></p>
+              {record.groom?.fatherCnic && <p><strong>شناختی کارڈ والد:</strong> <span className="font-num">{record.groom.fatherCnic}</span></p>}
               <p>
                 <strong>عمر / پیدائش:</strong> <span className="font-num">{record.groom?.age || '-'}</span> سال
                 {record.groom?.dob && <span className="font-num" style={{ color: 'var(--text-muted)', marginRight: '6px', fontSize: '0.84rem' }}>(تاریخ پیدائش: {record.groom.dob})</span>}
+                {record.groom?.ageFull && <span style={{ color: 'var(--primary-700)', marginRight: '6px', fontSize: '0.8rem' }}>[{record.groom.ageFull}]</span>}
                 {' '}({record.groom?.maritalStatus || 'کنوارا'})
               </p>
               <p><strong>فون نمبر:</strong> <span className="font-num">{record.groom?.phone || '-'}</span></p>
               <p><strong>سکونت / پتہ:</strong> {record.groom?.address || '-'}</p>
               {record.groom?.hasVakil !== false && record.groom?.vakilName ? (
                 <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--border-color)' }}>
-                  <strong>وکیل دولہا:</strong> {record.groom.vakilName} (ولد {record.groom.vakilFatherName || '-'})
+                  <strong>کالم ۹: وکیل دولہا:</strong> {record.groom.vakilName} (ولد {record.groom.vakilFatherName || '-'})
                   {record.groom.vakilCnic && <div className="font-num" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>شناختی کارڈ: {record.groom.vakilCnic}</div>}
                   {record.groom.vakilAddress && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>سکونت: {record.groom.vakilAddress}</div>}
                   {(record.groom.vakilWitness1?.name || record.groom.vakilWitnesses) && (
                     <div style={{ marginTop: '4px', fontSize: '0.78rem', background: 'var(--bg-card-subtle)', padding: '4px 6px', borderRadius: '4px' }}>
-                      <strong>گواہانِ تقررِ وکیل:</strong> {record.groom.vakilWitness1?.name ? `${record.groom.vakilWitness1.name} (ولد ${record.groom.vakilWitness1.fatherName || '-'}) ${record.groom.vakilWitness2?.name ? ` و ${record.groom.vakilWitness2.name}` : ''}` : record.groom.vakilWitnesses}
+                      <strong>کالم ۱۰: گواہانِ تقررِ وکیل:</strong> {record.groom.vakilWitness1?.name ? `${record.groom.vakilWitness1.name} (ولد ${record.groom.vakilWitness1.fatherName || '-'}) ${record.groom.vakilWitness2?.name ? ` و ${record.groom.vakilWitness2.name}` : ''}` : record.groom.vakilWitnesses}
                     </div>
                   )}
                 </div>
@@ -538,38 +547,39 @@ export default function RecordDetailsModal({ record, onClose, onEdit, onPrint, o
                 <h4 style={{ color: 'var(--gold-700)', margin: 0 }}>
                   کوائف دلہن (Bride)
                 </h4>
-                {record.bride?.hasVakil === false ? (
-                  <span className="badge badge-green" style={{ fontSize: '0.72rem' }}>✓ خود حاضر مجلس</span>
-                ) : (
-                  <span className="badge badge-gold" style={{ fontSize: '0.72rem' }}>وکیل مقرر شدہ</span>
-                )}
+                <span className="badge badge-gold" style={{ fontSize: '0.72rem' }}>وکیلِ دلہن مقرر شدہ</span>
               </div>
               <p><strong>نام گرامی:</strong> {record.bride?.name}</p>
-              <p><strong>ولدیت:</strong> {record.bride?.fatherName}</p>
-              <p><strong>شناختی کارڈ:</strong> <span className="font-num">{record.bride?.cnic || 'درج نہیں'}</span></p>
+              <p><strong>والد کا نام:</strong> {record.bride?.fatherName}</p>
+              <p><strong>شناختی کارڈ دلہن:</strong> <span className="font-num">{record.bride?.cnic || 'درج نہیں'}</span></p>
+              {record.bride?.fatherCnic && <p><strong>شناختی کارڈ والدِ دلہن:</strong> <span className="font-num">{record.bride.fatherCnic}</span></p>}
               <p>
                 <strong>عمر / پیدائش:</strong> <span className="font-num">{record.bride?.age || '-'}</span> سال
                 {record.bride?.dob && <span className="font-num" style={{ color: 'var(--text-muted)', marginRight: '6px', fontSize: '0.84rem' }}>(تاریخ پیدائش: {record.bride.dob})</span>}
+                {record.bride?.ageFull && <span style={{ color: 'var(--gold-700)', marginRight: '6px', fontSize: '0.8rem' }}>[{record.bride.ageFull}]</span>}
                 {' '}({record.bride?.maritalStatus || 'کنواری'})
               </p>
+              {record.bride?.childrenNames && (
+                <p style={{ color: '#92400e', fontSize: '0.84rem' }}>
+                  <strong>کالم ۵ (الف) بچے:</strong> {record.bride.childrenNames}
+                </p>
+              )}
               <p><strong>فون نمبر:</strong> <span className="font-num">{record.bride?.phone || '-'}</span></p>
               <p><strong>سکونت / پتہ:</strong> {record.bride?.address || '-'}</p>
-              {record.bride?.hasVakil !== false && record.bride?.vakilName ? (
-                <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--border-color)' }}>
-                  <strong>وکیل دلہن:</strong> {record.bride.vakilName} (ولد {record.bride.vakilFatherName || '-'})
-                  {record.bride.vakilCnic && <div className="font-num" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>شناختی کارڈ: {record.bride.vakilCnic}</div>}
-                  {record.bride.vakilAddress && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>سکونت: {record.bride.vakilAddress}</div>}
-                  {(record.bride.vakilWitness1?.name || record.bride.vakilWitnesses) && (
-                    <div style={{ marginTop: '4px', fontSize: '0.78rem', background: 'var(--bg-card-subtle)', padding: '4px 6px', borderRadius: '4px' }}>
-                      <strong>گواہانِ تقررِ وکیل:</strong> {record.bride.vakilWitness1?.name ? `${record.bride.vakilWitness1.name} (ولد ${record.bride.vakilWitness1.fatherName || '-'}) ${record.bride.vakilWitness2?.name ? ` و ${record.bride.vakilWitness2.name}` : ''}` : record.bride.vakilWitnesses}
-                    </div>
-                  )}
+              <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed var(--border-color)' }}>
+                <strong>کالم ۷: وکیلِ دلہن:</strong> {record.bride?.vakilName || '—'} (ولد {record.bride?.vakilFatherName || '—'})
+                {record.bride?.vakilCnic && <div className="font-num" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>شناختی کارڈ: {record.bride.vakilCnic}</div>}
+                {record.bride?.vakilAddress && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>سکونت: {record.bride.vakilAddress}</div>}
+                <div style={{ marginTop: '6px', fontSize: '0.8rem', background: '#fffbeb', padding: '6px 8px', borderRadius: '4px', border: '1px solid #fde68a' }}>
+                  <strong style={{ color: '#92400e', display: 'block', marginBottom: '2px' }}>کالم ۸: گواہانِ تقررِ وکیلِ دلہن معہ رشتہ داری:</strong>
+                  <div>
+                    (۱) {record.bride?.vakilWitness1?.name ? `${record.bride.vakilWitness1.name} ولد ${record.bride.vakilWitness1.fatherName || '—'} (سکونت: ${record.bride.vakilWitness1.address || '—'}) ${record.bride.vakilWitness1.relation ? `[رشتہ: ${record.bride.vakilWitness1.relation}]` : ''}` : 'درج نہیں'}
+                  </div>
+                  <div style={{ marginTop: '2px' }}>
+                    (۲) {record.bride?.vakilWitness2?.name ? `${record.bride.vakilWitness2.name} ولد ${record.bride.vakilWitness2.fatherName || '—'} (سکونت: ${record.bride.vakilWitness2.address || '—'}) ${record.bride.vakilWitness2.relation ? `[رشتہ: ${record.bride.vakilWitness2.relation}]` : ''}` : 'درج نہیں'}
+                  </div>
                 </div>
-              ) : (
-                <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#16a34a' }}>
-                  دلہن بذات خود حاضر مجلس تھی اور خود ایجاب و قبول کیا۔
-                </div>
-              )}
+              </div>
             </div>
           </div>
 
