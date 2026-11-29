@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Scratch & temporary scans
+hires_upright.jpg
+image_*.jpg
+sample*.jpg
+
