@@ -851,28 +851,140 @@ h1, h2, h3, h4, .font-nastaliq {
 }
 
 /* =====================================================================
-   نکاح نامہ فارم دوم ۱۰۰٪ باضابطہ سرکاری ڈیزائن سسٹم (Official Form II Replica)
+   نکاح نامہ فارم دوم پروفیشنل سرکاری ڈیزائن سسٹم (Official Form II Print Engine)
    ===================================================================== */
+.official-print-modal-shell {
+  background: #475569;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 94vh;
+}
+
+.official-print-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.toolbar-brand-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toolbar-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.toolbar-main-title {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--primary-800);
+  font-family: var(--font-nastaliq);
+  line-height: 1.4;
+}
+
+.toolbar-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .select-wrapper-compact {
   display: flex;
   align-items: center;
   gap: 6px;
   background: var(--bg-card-subtle);
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
 }
 
 .ctrl-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--primary-800);
 }
 
 .compact-select {
   padding: 3px 6px;
-  font-size: 0.8rem;
-  min-width: 140px;
+  font-size: 0.78rem;
+  min-width: 130px;
+  border: none;
+  background: transparent;
+}
+
+.zoom-control-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+}
+
+.zoom-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.zoom-btn:hover {
+  background: var(--border-color);
+}
+
+.zoom-val {
+  font-size: 0.76rem;
+  font-weight: 700;
+  min-width: 38px;
+  text-align: center;
+  color: var(--text-main);
+}
+
+.official-print-viewport {
+  padding: 20px 16px;
+  background: #475569;
+  overflow: auto;
+  flex: 1;
+}
+
+.official-zoom-canvas {
+  transition: transform 0.15s ease;
+  width: 100%;
 }
 
 /* سنگل شیٹ */
@@ -886,22 +998,30 @@ h1, h2, h3, h4, .font-nastaliq {
   font-family: 'Jameel Noori Nastaleeq', 'Mehr Nastaliq Web', 'Noto Nastaliq Urdu', serif;
   padding: 4px;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
-/* بیرونی و اندرونی ڈبل فریم */
+/* بیرونی و اندرونی ڈبل فریم (یکساں اونچائی) */
 .official-frame-outer {
   border: 2px solid #000000;
-  padding: 2px;
+  padding: 2.5px;
   box-sizing: border-box;
   background: #ffffff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .official-frame-inner {
   border: 1px solid #000000;
   box-sizing: border-box;
   background: #ffffff;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 4px;
 }
 
 /* سرکاری واٹر مارک */
@@ -917,45 +1037,64 @@ h1, h2, h3, h4, .font-nastaliq {
 /* پبلشر کی قانونی مہر برائے بایاں کنارہ */
 .official-publisher-spine {
   position: absolute;
-  left: -22px;
-  bottom: 85px;
+  left: -20px;
+  bottom: 90px;
   transform: rotate(-90deg);
   transform-origin: left bottom;
-  font-size: 6.5pt;
-  font-family: serif;
-  color: #222222;
+  font-size: 6.8pt;
+  font-family: 'Jameel Noori Nastaleeq', serif;
+  color: #1f2937;
   z-index: 5;
   white-space: nowrap;
 }
 
 /* اوپر کا ہیڈر بلاک */
 .official-top-header {
-  padding: 4px 8px 2px 8px;
+  padding: 5px 10px 4px 10px;
   border-bottom: 1.5px solid #000000;
   position: relative;
   z-index: 2;
 }
 
 .official-statute-note {
-  font-size: 7.2pt;
-  text-align: right;
-  line-height: 1.25;
+  font-size: 7.4pt;
+  text-align: center;
+  line-height: 1.3;
   font-weight: normal;
   color: #000000;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .official-header-grid {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 8px;
 }
 
 .hdr-col-meta {
   font-size: 8.5pt;
-  line-height: 1.5;
+  line-height: 1.6;
   font-weight: 500;
-  min-width: 120px;
+  min-width: 135px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hdr-meta-line {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.hdr-meta-fill {
+  flex: 1;
+  border-bottom: 1px solid #000000;
+  min-height: 15px;
+  padding: 0 4px;
+  font-size: 8.5pt;
+  text-align: center;
 }
 
 .font-num-strong {
@@ -974,10 +1113,10 @@ h1, h2, h3, h4, .font-nastaliq {
 }
 
 .hdr-main-title {
-  font-size: 26pt;
+  font-size: 27pt;
   font-weight: 800;
   line-height: 1.1;
-  margin: 0;
+  margin: 1px 0;
   padding: 0;
   color: #000000;
   letter-spacing: 0.5px;
@@ -985,30 +1124,42 @@ h1, h2, h3, h4, .font-nastaliq {
 
 .hdr-thana-line {
   font-size: 9pt;
-  margin-top: 1px;
+  margin-top: 2px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
 }
 
-.fill-highlight {
-  font-weight: bold;
+.hdr-thana-fill {
+  border-bottom: 1px solid #000000;
+  min-width: 110px;
+  padding: 0 6px;
+  font-weight: 700;
+  min-height: 16px;
 }
 
 .hdr-col-page {
   min-width: 60px;
   text-align: left;
+  padding-top: 4px;
 }
 
 .official-page-digit {
-  font-size: 16pt;
-  font-weight: bold;
+  font-size: 15pt;
+  font-weight: 800;
   font-family: 'Plus Jakarta Sans', monospace, sans-serif;
+  border: 1px solid #000000;
+  padding: 1px 6px;
+  display: inline-block;
 }
 
 /* کالم ۱ کی سطر */
 .official-row-col1 {
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-bottom: 1px solid #000000;
   font-size: 8.8pt;
-  line-height: 1.6;
+  line-height: 1.65;
   position: relative;
   z-index: 2;
 }
@@ -1016,38 +1167,42 @@ h1, h2, h3, h4, .font-nastaliq {
 .col1-subline {
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 5px;
 }
 
 .underline-fill {
   border-bottom: 1px solid #000000;
   display: inline-block;
-  padding: 0 4px;
-  font-weight: bold;
+  padding: 0 5px;
+  font-weight: 700;
+  color: #0f172a;
   min-height: 18px;
 }
 
-/* بریکٹ والی سرکاری قطار */
+/* بریکٹ والی سرکاری قطار (بغیر اضافی افقی گرڈ لائنز کے — عین سرکاری لیتھو اسٹائل) */
 .official-row-brace {
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid #000000;
-  padding: 1px 6px;
+  padding: 2px 8px;
   position: relative;
   z-index: 2;
   box-sizing: border-box;
+}
+
+.official-row-last {
+  padding-bottom: 4px;
 }
 
 .row-q-text {
   width: 44%;
   min-width: 44%;
   max-width: 44%;
-  font-size: 8.2pt;
-  line-height: 1.35;
+  font-size: 8.4pt;
+  line-height: 1.4;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding-left: 2px;
+  padding-left: 3px;
   color: #000000;
 }
 
@@ -1056,23 +1211,22 @@ h1, h2, h3, h4, .font-nastaliq {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   padding-right: 4px;
-  font-size: 8.8pt;
+  font-size: 8.9pt;
   line-height: 1.35;
 }
 
 .ruled-line-entry {
-  border-bottom: 1px solid #000000;
-  min-height: 18px;
+  border-bottom: 1px solid #111111;
+  min-height: 19px;
   display: flex;
   align-items: flex-end;
-  padding: 0 2px 1px 2px;
+  padding: 0 3px 1px 3px;
   width: 100%;
 }
 
 .ruled-cnic-entry {
-  border-bottom: 1px solid #000000;
   min-height: 19px;
   display: flex;
   align-items: center;
@@ -1081,18 +1235,24 @@ h1, h2, h3, h4, .font-nastaliq {
   width: 100%;
 }
 
+.filled-data-text {
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 9pt;
+}
+
 .witness-marker {
   font-weight: bold;
-  margin-left: 4px;
-  font-family: serif;
+  margin-left: 5px;
+  font-family: 'Plus Jakarta Sans', serif;
+  font-size: 8.2pt;
 }
 
 /* سنگل قطار */
 .official-row-single {
   display: flex;
   align-items: baseline;
-  border-bottom: 1px solid #000000;
-  padding: 2px 6px;
+  padding: 2px 8px;
   position: relative;
   z-index: 2;
   gap: 8px;
@@ -1100,8 +1260,13 @@ h1, h2, h3, h4, .font-nastaliq {
   box-sizing: border-box;
 }
 
+.official-section-divider {
+  border-bottom: 1.5px solid #000000;
+  padding-bottom: 5px;
+}
+
 .row-q-inline {
-  font-size: 8.2pt;
+  font-size: 8.4pt;
   font-weight: 500;
   white-space: nowrap;
   color: #000000;
@@ -1109,11 +1274,12 @@ h1, h2, h3, h4, .font-nastaliq {
 
 .row-ans-line {
   flex: 1;
-  border-bottom: 1px solid #000000;
-  min-height: 17px;
-  padding: 0 4px;
-  font-size: 8.8pt;
-  font-weight: bold;
+  border-bottom: 1px solid #111111;
+  min-height: 18px;
+  padding: 0 5px;
+  font-size: 9pt;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 /* نادرا شناختی کارڈ کے ۱۳ خانوں کا گرڈ */
@@ -1131,14 +1297,14 @@ h1, h2, h3, h4, .font-nastaliq {
 }
 
 .cnic-box-cell {
-  width: 12px;
-  height: 15px;
-  line-height: 15px;
+  width: 13px;
+  height: 16px;
+  line-height: 16px;
   text-align: center;
-  font-size: 8pt;
+  font-size: 8.2pt;
   font-family: 'Plus Jakarta Sans', monospace, sans-serif;
   font-weight: 700;
-  color: #000000;
+  color: #0f172a;
   border-right: 1px solid #000000;
 }
 
@@ -1156,47 +1322,51 @@ h1, h2, h3, h4, .font-nastaliq {
 /* پرت لیبل برائے صفحہ دوم */
 .official-purt-header {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: center;
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-bottom: 1.5px solid #000000;
   position: relative;
   z-index: 2;
-  min-height: 32px;
+  min-height: 36px;
 }
 
 .purt-calligraphy-title {
-  font-size: 20pt;
+  font-size: 21pt;
   font-weight: 800;
   font-family: 'Jameel Noori Nastaleeq', serif;
   color: #000000;
+  line-height: 1.1;
 }
 
-.purt-destination-text {
-  font-size: 9.5pt;
-  font-weight: normal;
-  margin-right: 6px;
+.purt-destination-pill {
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: #111111;
+  border: 1px solid #000000;
+  padding: 1px 10px;
+  border-radius: 3px;
 }
 
 /* حلف نامہ برائے ختم نبوت */
 .official-halaf-block {
-  padding: 3px 6px;
-  border-bottom: 1.5px solid #000000;
+  padding: 4px 10px;
+  border-bottom: 1.2px solid #000000;
   position: relative;
   z-index: 2;
 }
 
 .halaf-main-title {
   text-align: center;
-  font-size: 10.5pt;
+  font-size: 11pt;
   font-weight: 800;
   text-decoration: underline;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .halaf-oath-text {
-  font-size: 7.2pt;
-  line-height: 1.45;
+  font-size: 7.4pt;
+  line-height: 1.5;
   text-align: justify;
   color: #000000;
 }
@@ -1205,8 +1375,8 @@ h1, h2, h3, h4, .font-nastaliq {
 .official-signatures-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 4px 6px;
+  gap: 10px;
+  padding: 5px 10px 4px 10px;
   position: relative;
   z-index: 2;
 }
@@ -1226,7 +1396,7 @@ h1, h2, h3, h4, .font-nastaliq {
 .sig-slot-dual {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 8px;
 }
 
 .sig-slot-sub {
@@ -1236,7 +1406,7 @@ h1, h2, h3, h4, .font-nastaliq {
 }
 
 .sig-slot-title {
-  font-size: 8pt;
+  font-size: 8.2pt;
   font-weight: 800;
   text-align: center;
   color: #000000;
@@ -1245,25 +1415,27 @@ h1, h2, h3, h4, .font-nastaliq {
 
 .sig-horizontal-line {
   border-bottom: 1px solid #000000;
-  min-height: 22px;
+  min-height: 23px;
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   position: relative;
+  padding-bottom: 1px;
 }
 
 .sig-overlay-img {
-  max-height: 22px;
+  max-height: 23px;
   max-width: 90%;
   object-fit: contain;
   position: absolute;
+  bottom: 1px;
 }
 
 .sig-printed-name {
-  font-size: 7.2pt;
+  font-size: 7.4pt;
   font-weight: 700;
-  color: #000000;
+  color: #0f172a;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -1277,9 +1449,10 @@ h1, h2, h3, h4, .font-nastaliq {
 }
 
 .w-tag {
-  font-size: 7.2pt;
+  font-size: 7.5pt;
   font-weight: 700;
   margin-left: 4px;
+  font-family: 'Plus Jakarta Sans', serif;
 }
 
 .sig-cnic-holder {
@@ -1288,47 +1461,63 @@ h1, h2, h3, h4, .font-nastaliq {
   margin-top: 1px;
 }
 
-/* A3 کھلا رجسٹر کنٹینر */
+/* A3 کھلا رجسٹر کنٹینر (دونوں صفحات برابر اونچائی اور درمیانی فولڈ گٹر) */
 .official-open-register-spread {
   display: flex;
   flex-direction: row;
+  align-items: stretch;
   direction: rtl;
-  gap: 12px;
+  gap: 0;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1290px;
   margin: 0 auto;
   background: #ffffff;
-  padding: 6px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  padding: 8px;
+  border-radius: 3px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }
 
 .official-open-register-spread .official-form-sheet {
   flex: 1;
-  max-width: 50%;
+  max-width: calc(50% - 7px);
   min-width: 0;
+}
+
+.official-register-gutter {
+  width: 14px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0.09) 50%, rgba(0,0,0,0.02) 100%);
+  border-left: 1px dashed #cbd5e1;
+  border-right: 1px dashed #cbd5e1;
 }
 
 /* پورٹریٹ اسٹیک کنٹینر */
 .official-portrait-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   width: 100%;
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
 }
 
 .stack-page-sheet {
   background: #ffffff;
-  padding: 6px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  padding: 8px;
+  border-radius: 3px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 /* =====================================================================
    پرنٹنگ میڈیا کیوری برائے ۱۰۰٪ باضابطہ طباعت
    ===================================================================== */
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   body {
     background: #ffffff !important;
     color: #000000 !important;
@@ -1347,22 +1536,31 @@ h1, h2, h3, h4, .font-nastaliq {
     display: block !important;
   }
 
-  .modal-dialog {
+  .official-print-modal-shell {
     max-width: 100% !important;
+    max-height: none !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
     background: transparent !important;
     padding: 0 !important;
     margin: 0 !important;
+    overflow: visible !important;
   }
 
   .official-print-viewport {
     padding: 0 !important;
     background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .official-zoom-canvas {
+    transform: none !important;
   }
 
   .official-open-register-spread {
     box-shadow: none !important;
+    border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
@@ -1371,8 +1569,14 @@ h1, h2, h3, h4, .font-nastaliq {
     break-inside: avoid !important;
   }
 
+  .official-register-gutter {
+    background: transparent !important;
+    border-color: #94a3b8 !important;
+  }
+
   .stack-page-sheet {
     box-shadow: none !important;
+    border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
@@ -1395,6 +1599,7 @@ h1, h2, h3, h4, .font-nastaliq {
     break-after: page !important;
   }
 }
+
 
 
 

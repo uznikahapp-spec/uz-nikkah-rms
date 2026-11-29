@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { 
   Printer, 
   X, 
-  Layers, 
   FileText, 
-  Sparkles
+  Sparkles,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  CheckCircle2
 } from 'lucide-react';
 import { formatPKDate, getHijriDate } from '../utils/dateUtils';
 
@@ -51,17 +54,17 @@ function CnicGrid({ cnic = '', isBlank = false }) {
 function UrduBrace({ height = '100%' }) {
   return (
     <svg 
-      viewBox="0 0 16 100" 
+      viewBox="0 0 18 100" 
       preserveAspectRatio="none" 
       className="official-brace-svg"
-      style={{ height, width: '13px', minWidth: '13px', flexShrink: 0, margin: '0 4px' }}
+      style={{ height, width: '14px', minWidth: '14px', flexShrink: 0, margin: '0 4px' }}
       aria-hidden="true"
     >
       <path 
-        d="M 14,2 Q 6,8 6,24 L 6,43 Q 6,50 1,50 Q 6,50 6,57 L 6,76 Q 6,92 14,98" 
+        d="M 15,2 Q 7,7 7,22 L 7,43 Q 7,50 1,50 Q 7,50 7,57 L 7,78 Q 7,93 15,98" 
         fill="none" 
         stroke="#000" 
-        strokeWidth="1.6" 
+        strokeWidth="1.7" 
         strokeLinecap="round"
       />
     </svg>
@@ -69,21 +72,29 @@ function UrduBrace({ height = '100%' }) {
 }
 
 /**
- * حکومت پنجاب کا اصل واٹر مارک مونوگرام
+ * حکومت پنجاب کا اصل واٹر مارک مونوگرام (ہلال، ستارہ، دریا اور گندم کی بالیاں)
  */
 function OfficialWatermark({ show = true }) {
   if (!show) return null;
   return (
     <div className="official-watermark-stamp" aria-hidden="true">
-      <svg viewBox="0 0 400 400" width="320" height="320">
-        <circle cx="200" cy="200" r="185" fill="none" stroke="#000" strokeWidth="2.2" opacity="0.06" />
-        <circle cx="200" cy="200" r="176" fill="none" stroke="#000" strokeWidth="1.2" strokeDasharray="5 3" opacity="0.06" />
+      <svg viewBox="0 0 420 420" width="330" height="330">
+        {/* بیرونی دائرے */}
+        <circle cx="210" cy="210" r="190" fill="none" stroke="#1e293b" strokeWidth="2.5" opacity="0.065" />
+        <circle cx="210" cy="210" r="180" fill="none" stroke="#1e293b" strokeWidth="1.2" strokeDasharray="6 4" opacity="0.065" />
         {/* ہلال و ستارہ */}
-        <path d="M 230,120 A 70,70 0 1 1 180,240 A 60,60 0 1 0 230,120 Z" fill="#000" opacity="0.05" />
-        <polygon points="175,150 181,168 199,168 184,179 190,197 175,186 160,197 166,179 151,168 169,168" fill="#000" opacity="0.06" />
-        {/* لہریں اور بالیاں */}
-        <path d="M 90,240 Q 200,210 310,240 M 100,260 Q 200,230 300,260 M 115,280 Q 200,250 285,280" fill="none" stroke="#000" strokeWidth="2" opacity="0.05" />
-        <text x="200" y="335" textAnchor="middle" fontSize="24" fontFamily="'Jameel Noori Nastaleeq', serif" fill="#000" opacity="0.08">حکومت پنجاب</text>
+        <path d="M 245,112 A 72,72 0 1 1 182,235 A 62,62 0 1 0 245,112 Z" fill="#1e293b" opacity="0.055" />
+        <polygon points="184,142 190,160 209,160 194,171 200,189 184,178 168,189 174,171 159,160 178,160" fill="#1e293b" opacity="0.065" />
+        {/* پانچ دریاؤں کی لہریں */}
+        <path d="M 95,235 Q 152,220 210,235 T 325,235" fill="none" stroke="#1e293b" strokeWidth="2.4" opacity="0.055" />
+        <path d="M 102,252 Q 156,237 210,252 T 318,252" fill="none" stroke="#1e293b" strokeWidth="2.4" opacity="0.055" />
+        <path d="M 112,269 Q 161,254 210,269 T 308,269" fill="none" stroke="#1e293b" strokeWidth="2.4" opacity="0.055" />
+        <path d="M 124,286 Q 167,271 210,286 T 296,286" fill="none" stroke="#1e293b" strokeWidth="2.2" opacity="0.05" />
+        {/* گندم کی بالیاں (دائیں و بائیں) */}
+        <path d="M 95,300 Q 65,220 110,130" fill="none" stroke="#1e293b" strokeWidth="2" opacity="0.05" />
+        <path d="M 325,300 Q 355,220 310,130" fill="none" stroke="#1e293b" strokeWidth="2" opacity="0.05" />
+        {/* حکومت پنجاب */}
+        <text x="210" y="345" textAnchor="middle" fontSize="26" fontWeight="bold" fontFamily="'Jameel Noori Nastaleeq', serif" fill="#1e293b" opacity="0.085">حکومت پنجاب</text>
       </svg>
     </div>
   );
@@ -96,6 +107,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
   const [paperSize, setPaperSize] = useState('a3_landscape'); // 'a3_landscape' | 'legal_portrait' | 'a4_portrait'
   const [isBlankMode, setIsBlankMode] = useState(false);
   const [showWatermark, setShowWatermark] = useState(true);
+  const [previewZoom, setPreviewZoom] = useState(0.95);
 
   const handlePrint = () => window.print();
 
@@ -142,9 +154,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
   };
 
   // ——————————————————————————————————————————————————————————
-  // صفحہ اول (دایاں صفحہ: کالم ۱ تا ۱۶) — ۱۰۰٪ ہو بہو لفظ بلفظ
+  // صفحہ اول (دایاں صفحہ: کالم ۱ تا ۱۶) — ۱۰۰٪ ہو بہو سرکاری رجسٹر
   // ——————————————————————————————————————————————————————————
-  const renderPage1 = (copyItem) => (
+  const renderPage1 = () => (
     <div className="official-form-sheet official-sheet-right">
       <OfficialWatermark show={showWatermark} />
       
@@ -154,16 +166,20 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
 
           {/* ——— ۱۔ سرکاری ہیڈر ——— */}
           <div className="official-top-header">
-            {/* قانونی قاعدہ و دفعات کا اصل حوالہ */}
             <div className="official-statute-note">
               مسلم خاندانی قوانین کے آرڈیننس مجریہ ۱۹۶۱ء (ہشتم ۱۹۶۱ء) کے تحت وضع کئے ہوئے قواعد کے قاعدہ نمبر ۸ اور نمبر ۱۰ کے تحت مجوزہ فارم
             </div>
 
-            {/* مرکزی ہیڈر قطار */}
             <div className="official-header-grid">
               <div className="hdr-col-meta">
-                <div>سیریل نمبر: <span className="font-num-strong">{val(record.serialNo, '______')}</span></div>
-                <div style={{ marginTop: '2px' }}>رجسٹر نمبر: <span className="font-num-strong">{val(record.bookNo || record.registerNo, '______')}</span></div>
+                <div className="hdr-meta-line">
+                  <span>سیریل نمبر</span>
+                  <span className="hdr-meta-fill font-num-strong">{val(record.serialNo)}</span>
+                </div>
+                <div className="hdr-meta-line">
+                  <span>رجسٹر نمبر</span>
+                  <span className="hdr-meta-fill font-num-strong">{val(record.bookNo || record.registerNo)}</span>
+                </div>
               </div>
 
               <div className="hdr-col-center">
@@ -171,7 +187,8 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
                 <div className="hdr-rule-subtag">(دیکھئے قاعدہ نمبر ۸ ، ۱۰)</div>
                 <h1 className="hdr-main-title">نِکاح نامہ</h1>
                 <div className="hdr-thana-line">
-                  تحصیل / تھانہ: <span className="fill-highlight">{val(record.tehsilPoliceStation || profile?.tehsil || profile?.district, '____________')}</span>
+                  <span>تحصیل / تھانہ</span>
+                  <span className="hdr-thana-fill">{val(record.tehsilPoliceStation || profile?.tehsil || profile?.district)}</span>
                 </div>
               </div>
 
@@ -184,12 +201,15 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           {/* ——— ۲۔ کالم ۱: وارڈ / موضع و یونین ——— */}
           <div className="official-row-col1">
             <div className="col1-subline">
-              ۱۔ وارڈ / موضع <span className="underline-fill" style={{ minWidth: '150px' }}>{val(record.wardVillage)}</span>
-              &nbsp;&nbsp;&nbsp;&nbsp;
-              ٹاؤن / یونین <span className="underline-fill" style={{ minWidth: '160px' }}>{val(record.unionCouncil || record.townUnion)}</span>
+              <span>۱۔ وارڈ / موضع</span>
+              <span className="underline-fill" style={{ flex: 1 }}>{val(record.wardVillage)}</span>
+              <span>ٹاؤن / یونین</span>
+              <span className="underline-fill" style={{ flex: 1.2 }}>{val(record.unionCouncil || record.townUnion)}</span>
             </div>
             <div className="col1-subline" style={{ marginTop: '3px' }}>
-              اور ضلع <span className="underline-fill" style={{ minWidth: '130px' }}>{val(record.district, 'لاہور')}</span> جس میں شادی وقوع پذیر ہوئی
+              <span>اور ضلع</span>
+              <span className="underline-fill" style={{ minWidth: '150px' }}>{val(record.district, 'لاہور')}</span>
+              <span>جس میں شادی وقوع پذیر ہوئی</span>
             </div>
           </div>
 
@@ -204,7 +224,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
                 {val(groom.name) ? (
-                  <><strong>{groom.name}</strong> ولد <strong>{val(groom.fatherName, '—')}</strong> سکونت: {val(groom.address, '—')}</>
+                  <span className="filled-data-text">
+                    <strong>{groom.name}</strong> ولد <strong>{val(groom.fatherName, '—')}</strong> سکونت: {val(groom.address, '—')}
+                  </span>
                 ) : null}
               </div>
               <div className="ruled-cnic-entry">
@@ -221,7 +243,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <span className="row-q-inline">۳۔ دولہا کی عمر یا تاریخ پیدائش</span>
             <span className="row-ans-line">
               {val(groom.age) ? (
-                <><strong>{groom.age} سال</strong> {groom.dob ? `(تاریخ پیدائش: ${formatPKDate(groom.dob)})` : ''}</>
+                <span className="filled-data-text">
+                  <strong>{groom.age} سال</strong> {groom.dob ? `(تاریخ پیدائش: ${formatPKDate(groom.dob)})` : ''}
+                </span>
               ) : ''}
             </span>
           </div>
@@ -237,7 +261,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
                 {val(bride.name) ? (
-                  <><strong>{bride.name}</strong> بنت <strong>{val(bride.fatherName, '—')}</strong> سکونت: {val(bride.address, '—')}</>
+                  <span className="filled-data-text">
+                    <strong>{bride.name}</strong> بنت <strong>{val(bride.fatherName, '—')}</strong> سکونت: {val(bride.address, '—')}
+                  </span>
                 ) : null}
               </div>
               <div className="ruled-cnic-entry">
@@ -253,7 +279,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           <div className="official-row-single">
             <span className="row-q-inline">۵۔ آیا دلہن کنواری ہے یا بیوہ یا مطلقہ</span>
             <span className="row-ans-line">
-              <strong>{val(bride.maritalStatus, 'کنواری')}</strong>
+              <span className="filled-data-text"><strong>{val(bride.maritalStatus, 'کنواری')}</strong></span>
             </span>
           </div>
 
@@ -265,10 +291,12 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(bride.childrenCount) ? <>تعداد بچے: <strong>{bride.childrenCount}</strong></> : (!isBlankMode && bride.maritalStatus === 'کنواری' ? 'لاگو نہیں' : '')}
+                {val(bride.childrenCount) ? (
+                  <span className="filled-data-text">تعداد بچے: <strong>{bride.childrenCount}</strong></span>
+                ) : (!isBlankMode && bride.maritalStatus === 'کنواری' ? <span className="filled-data-text">لاگو نہیں</span> : null)}
               </div>
               <div className="ruled-line-entry">
-                {val(bride.childrenNames) ? <>نام بچے: <strong>{bride.childrenNames}</strong></> : ''}
+                {val(bride.childrenNames) ? <span className="filled-data-text">نام بچے: <strong>{bride.childrenNames}</strong></span> : null}
               </div>
             </div>
           </div>
@@ -278,7 +306,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <span className="row-q-inline">۶۔ دُلہن کی عمر یا تاریخ پیدائش</span>
             <span className="row-ans-line">
               {val(bride.age) ? (
-                <><strong>{bride.age} سال</strong> {bride.dob ? `(تاریخ پیدائش: ${formatPKDate(bride.dob)})` : ''}</>
+                <span className="filled-data-text">
+                  <strong>{bride.age} سال</strong> {bride.dob ? `(تاریخ پیدائش: ${formatPKDate(bride.dob)})` : ''}
+                </span>
               ) : ''}
             </span>
           </div>
@@ -293,8 +323,10 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
                 {val(bride.vakilName) ? (
-                  <><strong>{bride.vakilName}</strong> ولد <strong>{val(bride.vakilFatherName, '—')}</strong> سکونت: {val(bride.vakilAddress, '—')}</>
-                ) : (!isBlankMode ? 'دلہن بنفسِ نفیس خود حاضر تھی' : '')}
+                  <span className="filled-data-text">
+                    <strong>{bride.vakilName}</strong> ولد <strong>{val(bride.vakilFatherName, '—')}</strong> سکونت: {val(bride.vakilAddress, '—')}
+                  </span>
+                ) : (!isBlankMode ? <span className="filled-data-text">دلہن بنفسِ نفیس خود حاضر تھی</span> : null)}
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -311,13 +343,17 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
               <div className="ruled-line-entry">
                 <span className="witness-marker">(1)</span>
                 {val(bride.vakilWitness1?.name) ? (
-                  <><strong>{bride.vakilWitness1.name}</strong> ولد {val(bride.vakilWitness1.fatherName, '—')} سکونت: {val(bride.vakilWitness1.address, '—')} {bride.vakilWitness1.relation ? `(رشتہ: ${bride.vakilWitness1.relation})` : ''}</>
+                  <span className="filled-data-text">
+                    <strong>{bride.vakilWitness1.name}</strong> ولد {val(bride.vakilWitness1.fatherName, '—')} سکونت: {val(bride.vakilWitness1.address, '—')} {bride.vakilWitness1.relation ? `(رشتہ: ${bride.vakilWitness1.relation})` : ''}
+                  </span>
                 ) : null}
               </div>
               <div className="ruled-line-entry">
                 <span className="witness-marker">(2)</span>
                 {val(bride.vakilWitness2?.name) ? (
-                  <><strong>{bride.vakilWitness2.name}</strong> ولد {val(bride.vakilWitness2.fatherName, '—')} سکونت: {val(bride.vakilWitness2.address, '—')} {bride.vakilWitness2.relation ? `(رشتہ: ${bride.vakilWitness2.relation})` : ''}</>
+                  <span className="filled-data-text">
+                    <strong>{bride.vakilWitness2.name}</strong> ولد {val(bride.vakilWitness2.fatherName, '—')} سکونت: {val(bride.vakilWitness2.address, '—')} {bride.vakilWitness2.relation ? `(رشتہ: ${bride.vakilWitness2.relation})` : ''}
+                  </span>
                 ) : null}
               </div>
             </div>
@@ -333,8 +369,10 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
                 {groom.hasVakil && val(groom.vakilName) ? (
-                  <><strong>{groom.vakilName}</strong> ولد <strong>{val(groom.vakilFatherName, '—')}</strong> سکونت: {val(groom.vakilAddress, '—')}</>
-                ) : (!isBlankMode ? 'دولہا خود حاضر تھا' : '')}
+                  <span className="filled-data-text">
+                    <strong>{groom.vakilName}</strong> ولد <strong>{val(groom.vakilFatherName, '—')}</strong> سکونت: {val(groom.vakilAddress, '—')}
+                  </span>
+                ) : (!isBlankMode ? <span className="filled-data-text">دولہا خود حاضر تھا</span> : null)}
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -351,13 +389,17 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
               <div className="ruled-line-entry">
                 <span className="witness-marker">(1)</span>
                 {groom.hasVakil && val(groom.vakilWitness1?.name) ? (
-                  <><strong>{groom.vakilWitness1.name}</strong> ولد {val(groom.vakilWitness1.fatherName, '—')} سکونت: {val(groom.vakilWitness1.address, '—')}</>
+                  <span className="filled-data-text">
+                    <strong>{groom.vakilWitness1.name}</strong> ولد {val(groom.vakilWitness1.fatherName, '—')} سکونت: {val(groom.vakilWitness1.address, '—')}
+                  </span>
                 ) : null}
               </div>
               <div className="ruled-line-entry">
                 <span className="witness-marker">(2)</span>
                 {groom.hasVakil && val(groom.vakilWitness2?.name) ? (
-                  <><strong>{groom.vakilWitness2.name}</strong> ولد {val(groom.vakilWitness2.fatherName, '—')} سکونت: {val(groom.vakilWitness2.address, '—')}</>
+                  <span className="filled-data-text">
+                    <strong>{groom.vakilWitness2.name}</strong> ولد {val(groom.vakilWitness2.fatherName, '—')} سکونت: {val(groom.vakilWitness2.address, '—')}
+                  </span>
                 ) : null}
               </div>
             </div>
@@ -374,13 +416,17 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
               <div className="ruled-line-entry">
                 <span className="witness-marker">(1)</span>
                 {val(record.witnessGroom1?.name || record.witness1?.name) ? (
-                  <><strong>{val(record.witnessGroom1?.name || record.witness1?.name)}</strong> ولد {val(record.witnessGroom1?.fatherName || record.witness1?.fatherName, '—')} سکونت: {val(record.witnessGroom1?.address || record.witness1?.address, '—')}</>
+                  <span className="filled-data-text">
+                    <strong>{val(record.witnessGroom1?.name || record.witness1?.name)}</strong> ولد {val(record.witnessGroom1?.fatherName || record.witness1?.fatherName, '—')} سکونت: {val(record.witnessGroom1?.address || record.witness1?.address, '—')}
+                  </span>
                 ) : null}
               </div>
               <div className="ruled-line-entry">
                 <span className="witness-marker">(2)</span>
                 {val(record.witnessBride1?.name || record.witnessGroom2?.name || record.witness2?.name) ? (
-                  <><strong>{val(record.witnessBride1?.name || record.witnessGroom2?.name || record.witness2?.name)}</strong> ولد {val(record.witnessBride1?.fatherName || record.witnessGroom2?.fatherName || record.witness2?.fatherName, '—')} سکونت: {val(record.witnessBride1?.address || record.witnessGroom2?.address || record.witness2?.address, '—')}</>
+                  <span className="filled-data-text">
+                    <strong>{val(record.witnessBride1?.name || record.witnessGroom2?.name || record.witness2?.name)}</strong> ولد {val(record.witnessBride1?.fatherName || record.witnessGroom2?.fatherName || record.witness2?.fatherName, '—')} سکونت: {val(record.witnessBride1?.address || record.witnessGroom2?.address || record.witness2?.address, '—')}
+                  </span>
                 ) : null}
               </div>
             </div>
@@ -391,7 +437,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <span className="row-q-inline">۱۲۔ شادی سرانجام پانے کی تاریخ</span>
             <span className="row-ans-line font-num-strong">
               {val(record.nikkahDate) ? (
-                <>{formatPKDate(record.nikkahDate)} {hijriStr ? `(مطابق ${hijriStr})` : ''}</>
+                <span className="filled-data-text">
+                  {formatPKDate(record.nikkahDate)} {hijriStr ? `(مطابق ${hijriStr})` : ''}
+                </span>
               ) : ''}
             </span>
           </div>
@@ -401,7 +449,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <span className="row-q-inline">۱۳۔ مہر کی رقم</span>
             <span className="row-ans-line">
               {val(mehr.totalAmount) ? (
-                <><strong>{formatMoney(mehr.totalAmount)}</strong> {mehr.totalAmountWords ? `(الفاظ میں: ${mehr.totalAmountWords})` : ''}</>
+                <span className="filled-data-text">
+                  <strong>{formatMoney(mehr.totalAmount)}</strong> {mehr.totalAmountWords ? `(الفاظ میں: ${mehr.totalAmountWords})` : ''}
+                </span>
               ) : ''}
             </span>
           </div>
@@ -411,7 +461,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <span className="row-q-inline">۱۴۔ مہر کی کتنی رقم معجل ہے کتنی غیر معجل</span>
             <span className="row-ans-line">
               {val(mehr.muajjal) || val(mehr.muwajjal) ? (
-                <>معجل (نقد فوری): <strong>{formatMoney(mehr.muajjal) || '—'}</strong> &nbsp;|&nbsp; غیر معجل (مؤجل): <strong>{formatMoney(mehr.muwajjal) || '—'}</strong></>
+                <span className="filled-data-text">
+                  معجل (نقد فوری): <strong>{formatMoney(mehr.muajjal) || '—'}</strong> &nbsp;|&nbsp; غیر معجل (مؤجل): <strong>{formatMoney(mehr.muwajjal) || '—'}</strong>
+                </span>
               ) : ''}
             </span>
           </div>
@@ -425,14 +477,18 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(mehr.paidAtNikkah) || (val(mehr.muajjal) ? `${formatMoney(mehr.muajjal)} نقد موقع پر ادا کیا گیا۔` : '')}
+                {(val(mehr.paidAtNikkah) || val(mehr.muajjal)) ? (
+                  <span className="filled-data-text">
+                    {val(mehr.paidAtNikkah) || `${formatMoney(mehr.muajjal)} نقد موقع پر ادا کیا گیا۔`}
+                  </span>
+                ) : null}
               </div>
               <div className="ruled-line-entry" />
             </div>
           </div>
 
           {/* ——— ۱۷۔ کالم ۱۶: جائیداد / سونا عوض مہر ——— */}
-          <div className="official-row-brace" style={{ borderBottom: 'none' }}>
+          <div className="official-row-brace official-row-last">
             <div className="row-q-text">
               ۱۶۔ آیا پورے مہر یا اس کے کسی حصہ کے عوض میں کوئی<br />
               جائیداد دی گئی ہے اگر دی گئی ہے تو اس جائیداد کی صراحت<br />
@@ -441,10 +497,12 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(mehr.goldWeight) || val(mehr.propertyDescription) || (!isBlankMode ? 'کوئی جائیداد نہیں دی گئی۔' : '')}
+                <span className="filled-data-text">
+                  {val(mehr.goldWeight) || val(mehr.propertyDescription) || (!isBlankMode ? 'کوئی جائیداد نہیں دی گئی۔' : '')}
+                </span>
               </div>
               <div className="ruled-line-entry">
-                {val(mehr.propertyValue) ? `قیمت: ${formatMoney(mehr.propertyValue)}` : ''}
+                {val(mehr.propertyValue) ? <span className="filled-data-text">قیمت: {formatMoney(mehr.propertyValue)}</span> : null}
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -475,7 +533,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           <div className="official-purt-header">
             <div className="purt-calligraphy-title">
               {copyItem.label}
-              <span className="purt-destination-text"> ({copyItem.subLabel})</span>
+            </div>
+            <div className="purt-destination-pill">
+              {copyItem.subLabel}
             </div>
           </div>
 
@@ -483,7 +543,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           <div className="official-row-single">
             <span className="row-q-inline">۱۷۔ خاص شرائط اگر کوئی ہوں</span>
             <span className="row-ans-line">
-              {val(mehr.specialConditions) || (!isBlankMode ? 'کوئی خاص شرط نہیں۔' : '')}
+              <span className="filled-data-text">
+                {val(mehr.specialConditions) || (!isBlankMode ? 'کوئی خاص شرط نہیں۔' : '')}
+              </span>
             </span>
           </div>
 
@@ -496,7 +558,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(mehr.delegatedDivorce, (!isBlankMode ? 'نہیں' : ''))}
+                <span className="filled-data-text">
+                  {val(mehr.delegatedDivorce, (!isBlankMode ? 'نہیں' : ''))}
+                </span>
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -506,7 +570,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           <div className="official-row-single">
             <span className="row-q-inline">۱۹۔ آیا شوہر کے طلاق کے حق پر کسی قسم کی پابندی لگائی گئی ہے ؟</span>
             <span className="row-ans-line">
-              {val(mehr.husbandRestrictions, (!isBlankMode ? 'نہیں' : ''))}
+              <span className="filled-data-text">
+                {val(mehr.husbandRestrictions, (!isBlankMode ? 'نہیں' : ''))}
+              </span>
             </span>
           </div>
 
@@ -519,7 +585,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(mehr.dowerDocs, (!isBlankMode ? 'رسید مہر الگ سے تیار کی گئی۔' : ''))}
+                <span className="filled-data-text">
+                  {val(mehr.dowerDocs, (!isBlankMode ? 'رسید مہر الگ سے تیار کی گئی۔' : ''))}
+                </span>
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -535,9 +603,11 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {groom.maritalStatus === 'شادی شدہ (دوسری شادی)' || mehr.existingWives === 'ہاں'
-                  ? 'ہاں — ثالثی کونسل سے اجازت نامہ حاصل کر لیا گیا۔'
-                  : (!isBlankMode ? 'نہیں — پہلے سے کوئی بیوی موجود نہیں۔' : '')}
+                <span className="filled-data-text">
+                  {groom.maritalStatus === 'شادی شدہ (دوسری شادی)' || mehr.existingWives === 'ہاں'
+                    ? 'ہاں — ثالثی کونسل سے اجازت نامہ حاصل کر لیا گیا۔'
+                    : (!isBlankMode ? 'نہیں — پہلے سے کوئی بیوی موجود نہیں۔' : '')}
+                </span>
               </div>
               <div className="ruled-line-entry" />
               <div className="ruled-line-entry" />
@@ -545,13 +615,13 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           </div>
 
           <div className="official-row-brace">
-            <div className="row-q-text" style={{ fontSize: '8pt' }}>
+            <div className="row-q-text">
               ۲۱۔ (الف) آیا دولہا رنڈوا ہے یا طلاق یافتہ ؟
             </div>
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                <strong>{val(groom.maritalStatus, 'کنوارا')}</strong>
+                <span className="filled-data-text"><strong>{val(groom.maritalStatus, 'کنوارا')}</strong></span>
               </div>
             </div>
           </div>
@@ -564,10 +634,12 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(groom.childrenCount) ? <>تعداد: <strong>{groom.childrenCount}</strong></> : (!isBlankMode && groom.maritalStatus === 'کنوارا' ? 'لاگو نہیں' : '')}
+                {val(groom.childrenCount) ? (
+                  <span className="filled-data-text">تعداد: <strong>{groom.childrenCount}</strong></span>
+                ) : (!isBlankMode && groom.maritalStatus === 'کنوارا' ? <span className="filled-data-text">لاگو نہیں</span> : null)}
               </div>
               <div className="ruled-line-entry">
-                {val(groom.childrenNames) ? <>نام: <strong>{groom.childrenNames}</strong></> : ''}
+                {val(groom.childrenNames) ? <span className="filled-data-text">نام: <strong>{groom.childrenNames}</strong></span> : null}
               </div>
             </div>
           </div>
@@ -581,7 +653,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                {val(groom.permissionLetterNoAndDate) || val(mehr.permissionLetter) || (!isBlankMode ? 'لاگو نہیں' : '')}
+                <span className="filled-data-text">
+                  {val(groom.permissionLetterNoAndDate) || val(mehr.permissionLetter) || (!isBlankMode ? 'لاگو نہیں' : '')}
+                </span>
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -595,7 +669,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
             <UrduBrace />
             <div className="row-ans-stack">
               <div className="ruled-line-entry">
-                <strong>{getNikkahKhawanLine()}</strong>
+                <span className="filled-data-text"><strong>{getNikkahKhawanLine()}</strong></span>
               </div>
               <div className="ruled-line-entry" />
             </div>
@@ -605,15 +679,19 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           <div className="official-row-single">
             <span className="row-q-inline">۲۴۔ شادی کو درج رجسٹر کرانے کی تاریخ</span>
             <span className="row-ans-line font-num-strong">
-              {formatPKDate(record.registrationDate || record.nikkahDate)}
+              <span className="filled-data-text">
+                {isBlankMode ? '' : formatPKDate(record.registrationDate || record.nikkahDate)}
+              </span>
             </span>
           </div>
 
           {/* ——— ۹۔ کالم ۲۵: فیس ——— */}
-          <div className="official-row-single" style={{ borderBottom: '2px solid #000' }}>
+          <div className="official-row-single official-section-divider">
             <span className="row-q-inline">۲۵۔ فیس رجسٹریشن جو ادا کی گئی۔</span>
             <span className="row-ans-line">
-              <strong>{formatMoney(fee.agreedAmount || fee.receivedAmount || 'حسب معمول')}</strong>
+              <span className="filled-data-text">
+                <strong>{formatMoney(fee.agreedAmount || fee.receivedAmount || 'حسب معمول')}</strong>
+              </span>
             </span>
           </div>
 
@@ -683,7 +761,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
                 </div>
 
                 {/* گواہ ۲ */}
-                <div className="sig-witness-item" style={{ marginTop: '5px' }}>
+                <div className="sig-witness-item">
                   <div className="sig-horizontal-line">
                     <span className="w-tag">(2)</span>
                     {signs.shariWitness2SignatureImg && !isBlankMode && (
@@ -700,7 +778,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
               {/* ۴۔ نکاح رجسٹرار کے دستخط اور مہر */}
               <div className="sig-slot">
                 <div className="sig-slot-title">نکاح رجسٹرار کے دستخط اور مہر</div>
-                <div className="sig-horizontal-line" style={{ minHeight: '34px' }}>
+                <div className="sig-horizontal-line" style={{ minHeight: '30px' }}>
                   {signs.registrarSealImg && !isBlankMode && (
                     <img src={signs.registrarSealImg} alt="" className="sig-overlay-img" />
                   )}
@@ -735,7 +813,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
                 </div>
 
                 {/* گواہ ۲ */}
-                <div className="sig-witness-item" style={{ marginTop: '5px' }}>
+                <div className="sig-witness-item">
                   <div className="sig-horizontal-line">
                     <span className="w-tag">(2)</span>
                     {signs.groomVakilWitness2SignatureImg && !isBlankMode && (
@@ -768,7 +846,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
                 </div>
 
                 {/* گواہ ۲ */}
-                <div className="sig-witness-item" style={{ marginTop: '5px' }}>
+                <div className="sig-witness-item">
                   <div className="sig-horizontal-line">
                     <span className="w-tag">(2)</span>
                     {signs.marriageWitness2SignatureImg && !isBlankMode && (
@@ -785,7 +863,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
               {/* ۳۔ نکاح خواں کے دستخط */}
               <div className="sig-slot">
                 <div className="sig-slot-title">نکاح خواں کے دستخط</div>
-                <div className="sig-horizontal-line" style={{ minHeight: '34px' }}>
+                <div className="sig-horizontal-line" style={{ minHeight: '30px' }}>
                   {signs.nikkahKhawanSignatureImg && !isBlankMode && (
                     <img src={signs.nikkahKhawanSignatureImg} alt="" className="sig-overlay-img" />
                   )}
@@ -808,7 +886,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
   // ——————————————————————————————————————————————————————————
   // ایک مکمل پرت (Copy) رینڈر کرنا
   // ——————————————————————————————————————————————————————————
-  const renderSingleCopy = (copyItem, idx) => {
+  const renderSingleCopy = (copyItem, idx, totalCount) => {
     const isA3 = paperSize === 'a3_landscape';
 
     return (
@@ -816,22 +894,23 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
         key={copyItem.id}
         className={`official-purt-envelope ${isA3 ? 'purt-a3-spread' : 'purt-portrait-stack'}`}
         style={{
-          pageBreakAfter: idx < 3 ? 'always' : 'auto',
-          breakAfter: idx < 3 ? 'page' : 'auto',
-          marginBottom: '32px'
+          pageBreakAfter: idx < totalCount - 1 ? 'always' : 'auto',
+          breakAfter: idx < totalCount - 1 ? 'page' : 'auto',
+          marginBottom: idx < totalCount - 1 ? '36px' : '0'
         }}
       >
         {isA3 ? (
           // A3 کھلا رجسٹر موڈ: دایاں صفحہ (کالم ۱ تا ۱۶) اور بایاں صفحہ (کالم ۱۷ تا ۲۵) آمنے سامنے
           <div className="official-open-register-spread" dir="rtl">
-            {renderPage1(copyItem)}
+            {renderPage1()}
+            <div className="official-register-gutter" aria-hidden="true" />
             {renderPage2(copyItem)}
           </div>
         ) : (
           // لیگل یا A4 پورٹریٹ موڈ: صفحہ اول، پھر صفحہ دوم
           <div className="official-portrait-stack" dir="rtl">
             <div className="stack-page-sheet" style={{ pageBreakAfter: 'always', breakAfter: 'page' }}>
-              {renderPage1(copyItem)}
+              {renderPage1()}
             </div>
             <div className="stack-page-sheet">
               {renderPage2(copyItem)}
@@ -858,35 +937,28 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
         }
       `}</style>
 
-      <div className="modal-dialog" style={{ maxWidth: paperSize === 'a3_landscape' ? '1320px' : '960px', background: '#cbd5e1' }}>
+      <div className="modal-dialog official-print-modal-shell" style={{ maxWidth: paperSize === 'a3_landscape' ? '1380px' : '980px' }}>
 
-        {/* ٹول بار */}
-        <div
-          className="no-print"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '12px 18px',
-            background: 'var(--bg-card)',
-            borderBottom: '2px solid var(--border-color)',
-            position: 'sticky',
-            top: 0,
-            zIndex: 30,
-            flexWrap: 'wrap',
-            gap: '10px',
-          }}
-        >
-          {/* عنوان */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--primary-800)', fontFamily: 'var(--font-nastaliq)' }}>
-              سرکاری نکاح نامہ (فارم دوم) — ۱۰۰٪ ہو بہو پرنٹ
-            </span>
-            <span className="badge badge-gold font-num">سیریل: {record.serialNo || '—'}</span>
+        {/* پروفیشنل ٹول بار */}
+        <div className="no-print official-print-toolbar">
+          {/* عنوان و اسٹیٹس */}
+          <div className="toolbar-brand-group">
+            <div className="toolbar-title-row">
+              <CheckCircle2 size={18} color="var(--primary-600)" />
+              <span className="toolbar-main-title">
+                سرکاری نکاح نامہ (فارم دوم) — طباعتی مرکز
+              </span>
+            </div>
+            <div className="toolbar-badges-row">
+              <span className="badge badge-gold font-num">سیریل: {record.serialNo || '—'}</span>
+              <span className="badge badge-green">
+                {selectedCopy === 'all' ? '۴ پرتیں منتخب' : COPIES.find(c => c.id === selectedCopy)?.label}
+              </span>
+            </div>
           </div>
 
           {/* کنٹرولز */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="toolbar-controls-group">
             {/* کاغذ سائز */}
             <div className="select-wrapper-compact">
               <span className="ctrl-label">کاغذ:</span>
@@ -895,9 +967,9 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
                 value={paperSize}
                 onChange={(e) => setPaperSize(e.target.value)}
               >
-                <option value="a3_landscape">A3 لینڈ اسکیپ (کھلا رجسٹر - اصل تصویر جیسا)</option>
-                <option value="legal_portrait">لیگل سائز (کچہری اسٹینڈرڈ ۲ صفحات)</option>
-                <option value="a4_portrait">A4 سائز (عام پرنٹرز ۲ صفحات)</option>
+                <option value="a3_landscape">A3 لینڈ اسکیپ (کھلا رجسٹر)</option>
+                <option value="legal_portrait">لیگل سائز (۲ صفحات)</option>
+                <option value="a4_portrait">A4 سائز (۲ صفحات)</option>
               </select>
             </div>
 
@@ -909,12 +981,41 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
                 value={selectedCopy}
                 onChange={(e) => setSelectedCopy(e.target.value)}
               >
-                <option value="all">چاروں سرکاری پرت (All 4 Copies)</option>
+                <option value="all">چاروں سرکاری پرت (All 4)</option>
                 <option value="copy1">پرتِ اوّل — اصل (یونین کونسل)</option>
                 <option value="copy2">پرتِ دوم — دولہا</option>
                 <option value="copy3">پرتِ سوم — دلہن</option>
                 <option value="copy4">پرتِ چہارم — نکاح رجسٹرار</option>
               </select>
+            </div>
+
+            {/* زوم کنٹرول (اسکرین پری ویو کے لیے) */}
+            <div className="zoom-control-pill" title="اسکرین پیش نظارہ زوم (پرنٹ ہمیشہ ۱۰۰٪ نکلے گا)">
+              <button
+                type="button"
+                className="zoom-btn"
+                onClick={() => setPreviewZoom((z) => Math.max(0.6, +(z - 0.1).toFixed(2)))}
+                title="چھوٹا کریں"
+              >
+                <ZoomOut size={14} />
+              </button>
+              <span className="zoom-val font-num">{Math.round(previewZoom * 100)}%</span>
+              <button
+                type="button"
+                className="zoom-btn"
+                onClick={() => setPreviewZoom((z) => Math.min(1.25, +(z + 0.1).toFixed(2)))}
+                title="بڑا کریں"
+              >
+                <ZoomIn size={14} />
+              </button>
+              <button
+                type="button"
+                className="zoom-btn"
+                onClick={() => setPreviewZoom(1)}
+                title="اصل سائز (100%)"
+              >
+                <RotateCcw size={13} />
+              </button>
             </div>
 
             {/* مواد کا موڈ */}
@@ -925,7 +1026,7 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
               title="ڈیجیٹل بھرا ہوا یا ہاتھ سے لکھنے کے لیے خالی فارم"
             >
               <FileText size={15} />
-              <span>{isBlankMode ? 'خالی فارم موڈ' : 'ڈیجیٹل ڈیٹا موڈ'}</span>
+              <span>{isBlankMode ? 'خالی فارم' : 'بھرا ہوا'}</span>
             </button>
 
             {/* واٹر مارک */}
@@ -941,10 +1042,10 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
           </div>
 
           {/* ایکشنز */}
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button className="btn btn-primary" onClick={handlePrint} style={{ fontWeight: 700 }}>
+          <div className="toolbar-actions-group">
+            <button className="btn btn-primary" onClick={handlePrint} style={{ fontWeight: 700, padding: '8px 16px' }}>
               <Printer size={17} />
-              <span>پرنٹ نکالیں / PDF</span>
+              <span>پرنٹ / PDF محفوظ کریں</span>
             </button>
             <button className="btn-icon" onClick={onClose} title="بند کریں">
               <X size={20} />
@@ -953,8 +1054,16 @@ export default function PrintCertificateModal({ record, onClose, profile }) {
         </div>
 
         {/* پرنٹ ایریا */}
-        <div className="official-print-viewport" style={{ padding: '16px', background: '#94a3b8' }}>
-          {activeCopies.map((copyItem, idx) => renderSingleCopy(copyItem, idx))}
+        <div className="official-print-viewport">
+          <div 
+            className="official-zoom-canvas"
+            style={{ 
+              transform: `scale(${previewZoom})`,
+              transformOrigin: 'top center'
+            }}
+          >
+            {activeCopies.map((copyItem, idx) => renderSingleCopy(copyItem, idx, activeCopies.length))}
+          </div>
         </div>
 
       </div>
