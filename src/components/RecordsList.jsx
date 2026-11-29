@@ -251,12 +251,12 @@ export default function RecordsList({
                 return (
                   <tr key={r.id} className="group">
                     {/* فارم نمبر */}
-                    <td className="font-num" style={{ fontWeight: 800, color: 'var(--primary-800)' }}>
+                    <td className="font-num" style={{ fontWeight: 800, color: 'var(--primary-800)', whiteSpace: 'nowrap' }}>
                       {r.serialNo}
                     </td>
 
                     {/* فولڈر ٹائٹل */}
-                    <td>
+                    <td style={{ minWidth: '210px' }}>
                       <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-main)' }}>
                         {r.folderTitle || `${r.groom?.name} و ${r.bride?.name}`}
                       </div>
@@ -266,13 +266,13 @@ export default function RecordsList({
                     </td>
 
                     {/* تاریخ */}
-                    <td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
                       <div className="font-num" style={{ fontSize: '0.88rem', fontWeight: 600 }}>{formatPKDate(r.nikkahDate)}</div>
                       <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{r.nikkahTime || '-'}</div>
                     </td>
 
                     {/* نکاح خواں */}
-                    <td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
                       {r.officiantType === 'guest' && r.guestOfficiant?.name ? (
                         <div>
                           <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>مہمان نکاح خواں</span>
@@ -287,11 +287,11 @@ export default function RecordsList({
 
                     {/* یو سی و کمپیوٹرائزڈ پراسیسنگ */}
                     <td>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <span className={`badge ${r.tracking?.isUcSubmitted ? 'badge-green' : 'badge-gold'}`} style={{ fontSize: '0.72rem' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', alignItems: 'center' }}>
+                        <span className={`badge ${r.tracking?.isUcSubmitted ? 'badge-green' : 'badge-gold'}`} style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                           {r.tracking?.isUcSubmitted ? '✓ یو سی جمع شدہ' : '⏳ یو سی جمع باقی'}
                         </span>
-                        <span className={`badge ${r.tracking?.isComputerizedReceived ? 'badge-blue' : 'badge-gold'}`} style={{ fontSize: '0.72rem' }}>
+                        <span className={`badge ${r.tracking?.isComputerizedReceived ? 'badge-blue' : 'badge-gold'}`} style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                           {r.tracking?.isComputerizedReceived ? '✓ کمپیوٹرائزڈ تیار' : '⏳ NRC منتظر'}
                         </span>
                       </div>

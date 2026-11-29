@@ -216,11 +216,11 @@ export default function Dashboard({
                 {recentRecords.map((r) => {
                   return (
                     <tr key={r.id}>
-                      <td className="font-num" style={{ fontWeight: 800, color: 'var(--primary-800)' }}>
+                      <td className="font-num" style={{ fontWeight: 800, color: 'var(--primary-800)', whiteSpace: 'nowrap' }}>
                         {r.serialNo}
                       </td>
 
-                      <td>
+                      <td style={{ minWidth: '210px' }}>
                         <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
                           {r.folderTitle || `${r.groom?.name} و ${r.bride?.name}`}
                         </div>
@@ -229,11 +229,11 @@ export default function Dashboard({
                         </div>
                       </td>
 
-                      <td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
                         <div className="font-num" style={{ fontWeight: 600 }}>{formatPKDate(r.nikkahDate)}</div>
                       </td>
 
-                      <td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
                         {r.officiantType === 'guest' && r.guestOfficiant?.name ? (
                           <span className="badge badge-gold" style={{ fontSize: '0.76rem' }}>
                             مہمان: {r.guestOfficiant.name}
@@ -246,30 +246,30 @@ export default function Dashboard({
                       </td>
 
                       <td>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', alignItems: 'center' }}>
                           {r.tracking?.isUcSubmitted ? (
-                            <span className="badge badge-green" style={{ fontSize: '0.70rem' }}>
+                            <span className="badge badge-green" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                               ✓ یو سی جمع شدہ
                             </span>
                           ) : (
-                            <span className="badge badge-yellow" style={{ fontSize: '0.70rem' }}>
+                            <span className="badge badge-yellow" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                               ⏳ یو سی میں جمع ہونا باقی
                             </span>
                           )}
 
                           {r.tracking?.isComputerizedReceived || r.vaultDocuments?.computerizedNikkahImg ? (
-                            <span className="badge badge-blue" style={{ fontSize: '0.70rem' }}>
+                            <span className="badge badge-blue" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                               ★ کمپیوٹرائزڈ تیار / موصول
                             </span>
                           ) : (
-                            <span className="badge" style={{ fontSize: '0.70rem', background: '#f1f5f9', color: '#64748b' }}>
+                            <span className="badge" style={{ fontSize: '0.72rem', background: '#f1f5f9', color: '#64748b', whiteSpace: 'nowrap' }}>
                               ⏳ کمپیوٹرائزڈ منتظر
                             </span>
                           )}
                         </div>
                       </td>
 
-                      <td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
                         {r.delivery?.isDelivered ? (
                           <span className="badge badge-green" style={{ fontSize: '0.74rem' }}>✓ وصول شدہ</span>
                         ) : (
@@ -277,7 +277,7 @@ export default function Dashboard({
                         )}
                       </td>
 
-                      <td style={{ textAlign: 'center' }}>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                         <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
                           <button 
                             className="btn-icon" 
